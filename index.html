@@ -652,7 +652,7 @@ function layoutApp() { const a = document.getElementById('app'), r = document.do
 function resize() { layoutApp(); const rot = document.documentElement.classList.contains('rot'), w = rot ? innerHeight : innerWidth, h = rot ? innerWidth : innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 80 : 68; cam.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 // iOS reports the new size a moment after it turns: resize again shortly after every orientation change
-const lateResize = () => { [60, 250, 600].forEach(t => setTimeout(() => { if (document.documentElement.classList.contains('rot') && innerWidth > innerHeight) { document.documentElement.classList.remove('rot'); const b = document.getElementById('bFull'); b.classList.remove('on'); b.textContent = '⤢ Horizontalno'; } resize(); }, t)); };
+const lateResize = () => { [60, 250, 600].forEach(t => setTimeout(() => { if (innerWidth > innerHeight) document.documentElement.classList.remove('rot'); { const on = document.documentElement.classList.contains('rot') || !!document.fullscreenElement, b = document.getElementById('bFull'); b.classList.toggle('on', on); b.textContent = on ? '✕ Uspravno' : '⤢ Horizontalno'; } resize(); }, t)); };
 addEventListener('orientationchange', lateResize); if (window.visualViewport) visualViewport.addEventListener('resize', lateResize); if (screen.orientation) screen.orientation.addEventListener?.('change', lateResize);
 
 // "Horizontalno": real fullscreen + landscape lock where the browser allows it (Android), otherwise the page itself is turned sideways
