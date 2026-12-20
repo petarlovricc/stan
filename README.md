@@ -1,0 +1,74 @@
+# Šetnja stanom
+
+Interaktivna 3D šetnja kroz dnevni boravak, blagovaonicu i kuhinju mog stana. Služi za isprobavanje namještaja, boja i rasvjete prije kupnje.
+
+**Otvori:** https://petarlovricc.github.io/stan/
+
+## Instalacija na mobitel
+
+Na iPhoneu otvori link u **Safariju**, stisni **Podijeli** i odaberi **Dodaj na početni zaslon**. Na početnom zaslonu pojavi se ikona **Stan**. Kad je otvoriš, šetnja se prikaže preko cijelog ekrana, bez Safarijeve trake, a radi i kad okreneš mobitel vodoravno.
+
+Na Androidu otvori link u Chromeu, otvori izbornik **⋮** i odaberi **Dodaj na početni zaslon**.
+
+## Upravljanje
+
+| | Mobitel | Računalo |
+|---|---|---|
+| Hodanje | joystick dolje lijevo | W A S D ili strelice |
+| Gledanje | povuci prstom po ekranu | povuci mišem |
+| Brzi skok | gumbi Ulaz, Kauč i stolić, Sofa, TV zid, Blagovaonica, Kuhinja | isto |
+
+**Glavni gumbi:**
+- **Večer / Dan** mijenja dnevno svjetlo i večernju rasvjetu.
+- **Sjedni** spušta pogled na visinu sjedenja.
+- **Odluke** prikazuje popis odluka o uređenju s obrazloženjem.
+- **⤢ Horizontalno** okreće šetnju za 90°, za gledanje vodoravno dok je zakretanje ekrana zaključano.
+
+**Svjetla ▾** sadrži prekidač za svaku lampu i dimmer za stropnu lampu:
+- Tidal (strop)
+- Onda (stol)
+- podna lampa uz kauč
+- Økensand (kut)
+
+**Opcije ▾** sadrži izbore:
+- Tidal 60 / 45
+- podna lampa Nymåne / Arigato
+- TV 55" / 65"
+- boja lampi Onda
+- drvo: natural oak / european walnut
+- zavjese
+
+Postavke se pamte na uređaju (lokalno u pregledniku).
+
+## Namještaj u šetnji
+
+| Prostor | Komad |
+|---|---|
+| Dnevni boravak | Prostoria Aire 110 trosjed i Aire 90 otok na bazi L1 |
+| | Prostoria Polygon stolić Ø72 |
+| | Linie Design Asko tepih 200 × 300, Steel |
+| TV zid | Calligaris Lake 225 (CS6076-7), P12 Smoke, keramička ploča Bronze |
+| | Sony Bravia 6 OLED 65" (ili 55") |
+| Blagovaonica | Calligaris Silhouette 160 × 90, bronca |
+| | 5 × Calligaris Oleandro, Hemp |
+| Rasvjeta | Lodes Tidal 60, champagne, s dimmerom |
+| | Grupa Onda × 2 |
+| | IKEA Nymåne s 3 reflektora |
+| | IKEA Økensand |
+| Ostalo | bijele lanene zavjese, pod usklađen s postojećim laminatom |
+
+Mjere namještaja su iz tehničkih listova i modela proizvođača (OBJ, SKP i DWG). Stan je izmodeliran prema tlocrtu. Šetnja je ilustracija za odlučivanje, a ne izvedbeni projekt. Prije narudžbe sve mjere treba provjeriti na licu mjesta.
+
+## Datoteke
+
+| Datoteka | Sadržaj |
+|---|---|
+| `index.html` | cijela aplikacija (Three.js r128 s cdnjs) |
+| `data.json` | geometrija namještaja i zidova |
+| `oak.jpg`, `walnut.jpg`, `ceramic.jpg` | teksture drva i keramike |
+| `tvscreen.jpg` | slika na ekranu televizora |
+| `manifest.webmanifest`, `icon-*.png` | postavke i ikone za instalaciju na početni zaslon |
+
+Lokalno se pokreće tako da se u mapi repozitorija pokrene web poslužitelj, npr. `python3 -m http.server`, pa se otvori `http://localhost:8000`. Stranica mora ići preko poslužitelja jer se `data.json` učitava preko `fetch`, pa ne radi kad se `index.html` otvori izravno kao datoteka.
+
+Modeli namještaja izvedeni su iz datoteka proizvođača (Prostoria, Calligaris) i ovdje su samo za osobnu uporabu.
