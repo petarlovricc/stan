@@ -68,7 +68,7 @@ html.rot #views,#x{flex-wrap:wrap;overflow:visible} html.rot #top h1{display:non
   </div>
   <div class="row panel" id="optRow" style="display:none">
     <button id="bTidal">Tidal: 60</button>
-    <button id="bFloor">Podna: Arigato</button>
+    <button id="bFloor">Podna: Nymåne</button>
     <button id="bTv">TV: 55"</button>
     <button id="bOnda">Onda: smeđa</button>
     <button id="bWood">Drvo: natural oak</button>
@@ -94,11 +94,11 @@ html.rot #views,#x{flex-wrap:wrap;overflow:visible} html.rot #top h1{display:non
 <li><b>TV 65"</b>: na 2,7 m od kauča daje ~30° vidnog polja i pokriva ~2/3 Lakea.</li>
 <li><b>Pod</b> je usklađen s tvojim pravim laminatom iz videa (srednji topli hrast, duge daske).</li>
 <li><b>Natural oak</b> na Prostoria drvu (tvoj izbor): svijetli hrast razbija tamne mase Lakea, keramike i bronce i drži prostor prozračnim.</li>
-<li><b>Onda u dimno crnoj</b>: prati crni vrh lampe, noge Lakea i crni Arigato.</li>
+<li><b>Onda u dimno crnoj</b>: prati crni vrh lampe, noge Lakea i antracit Nymåne.</li>
 <li><b>Bijele lanene zavjese</b> do poda na svim prozorima: raspršuju danje svjetlo i smiruju velike staklene plohe.</li>
 <li><b>Bez Polygon fotelje</b> (tvoja odluka): u kutu između prozora i balkonskih vrata stoji <b>IKEA Økensand</b> podna lampa (154 cm, plisirano bijelo sjenilo, noge od bukve).</li>
 <li><b>Dekor</b>: knjige i visoka vaza s granama na lijevom kraju Lakea (ne zaklanjaju ekran), knjiga i crna zdjelica na stoliću, niska keramička zdjela na stolu.</li>
-<li><b>Podna lampa uz kauč: Grupa Arigato</b> (crna, skulpturalna; gumbom <b>Podna</b> usporedi s IKEA Nymåne s 3 reflektora): jedan dizajnerski komad koji se vidi drži razinu sobe.</li>
+<li><b>Podna lampa uz kauč: IKEA Nymåne s 3 reflektora</b> (antracit, 160 cm; tvoj izbor, gumbom <b>Podna</b> usporedi s Grupa Arigato): jedan reflektor za čitanje, jedan prema stropu, jedan na stolić; antracit prati noge Lakea i vrh Onda lampi.</li>
 <li><b>Tidal na dimmeru</b>: navečer ga spusti na 20–40 %, a puno svjetlo samo kad treba.</li>
 <li><b>Stropna lampa Lodes Tidal 60 u champagne boji</b> (Ø60 × 6,1 cm; gumbom usporedi s Tidal 45): za dnevni dio od ~4 × 3,8 m po proporciji odgovara 60, a champagne se veže uz broncu stola i Oleandra.</li>
 <li><b>Svjetlo</b>: odsjaji prostorije na keramici, staklu i ekranu, mekše sjene i tekstura tkanina (bouclé, tkanje, lan).</li>
@@ -369,7 +369,7 @@ obst.push([255, 337, 281, 363]);
   window.__ariShade = [sx, sy, top - 9 - 4];
 }
 const ari = new THREE.SpotLight(C('#ffcf94'), 0, 6, Math.PI / 3, 0.65, 2); ari.position.copy(P3(...window.__ariShade)); ari.target.position.copy(P3(window.__ariShade[0], window.__ariShade[1], 0)); scene.add(ari, ari.target);
-let floorLamp = 'arigato';
+let floorLamp = 'nymane';
 function syncFloorLamp() { nymG.visible = floorLamp === 'nymane'; ariG.visible = floorLamp === 'arigato'; const b = document.getElementById('bFloor'); if (b) b.textContent = 'Podna: ' + (floorLamp === 'nymane' ? 'Nymåne' : 'Arigato'); setLight(); }
 
 // dining: Silhouette + Oleandro
