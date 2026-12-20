@@ -72,6 +72,7 @@ html.rot #views,#x{flex-wrap:wrap;overflow:visible} html.rot #top h1{display:non
     <button id="bTv">TV: 55"</button>
     <button id="bOnda">Onda: smeđa</button>
     <button id="bWood">Drvo: natural oak</button>
+    <button id="bKit">Kuhinja gore: orah</button>
     <button id="bCurt" class="on">Zavjese</button>
   </div>
   <div class="row panel" id="lampRow" style="display:none">
@@ -80,6 +81,7 @@ html.rot #views,#x{flex-wrap:wrap;overflow:visible} html.rot #top h1{display:non
     <button data-lamp="onda">Onda (stol)</button>
     <button data-lamp="podna">Podna uz kauč</button>
     <button data-lamp="ok">Økensand (kut)</button>
+    <button data-lamp="kuhinja">LED kuhinja</button>
     <button data-lamp="all">Sve</button>
     <button data-lamp="none">Ništa</button>
   </div>
@@ -101,6 +103,7 @@ html.rot #views,#x{flex-wrap:wrap;overflow:visible} html.rot #top h1{display:non
 <li><b>Podna lampa uz kauč: IKEA Nymåne s 3 reflektora</b> (antracit, 160 cm; tvoj izbor, gumbom <b>Podna</b> usporedi s Grupa Arigato): jedan reflektor za čitanje, jedan prema stropu, jedan na stolić; antracit prati noge Lakea i vrh Onda lampi.</li>
 <li><b>Tidal na dimmeru</b>: navečer ga spusti na 20–40 %, a puno svjetlo samo kad treba.</li>
 <li><b>Stropna lampa Lodes Tidal 60 u champagne boji</b> (Ø60 × 6,1 cm; gumbom usporedi s Tidal 45): za dnevni dio od ~4 × 3,8 m po proporciji odgovara 60, a champagne se veže uz broncu stola i Oleandra.</li>
+<li><b>Kuhinja po tvojim referencama</b> (U, u niši 195 × 260 cm): na lijevom zidu stup s ugradbenim frižiderom i stup s mikrovalnom i pećnicom, koji završavaju prije prozorčića; na stražnjem zidu ladičar 90 s indukcijom 80 i uski izvlačni 30, iznad gornji element s napom i LED trakom; desno sudoper u inoxu i, uz stup, visoki element s bojlerom i rešetkom za zrak (ispod perilica posuđa). Greige mat bez ručki, plint u bronci, radna ploča i obloga u svijetlom bež kamenu, kut iza sudopera zatvoren do stropa. Gumb <b>Kuhinja gore</b> uspoređuje orah, hrast i greige na gornjem elementu, a <b>LED kuhinja</b> pali traku. Utičnice za frižider, pećnicu i mikrovalnu treba premjestiti na lijevi zid.</li>
 <li><b>Svjetlo</b>: odsjaji prostorije na keramici, staklu i ekranu, mekše sjene i tekstura tkanina (bouclé, tkanje, lan).</li>
 </ul></div>
 </div>
@@ -264,7 +267,7 @@ const O = [
   [-40, 100, 0, 0, 180, 79, 'wall'], [-40, 100, 223, 0, 180, H, 'wall'],
   [121, -40, 240, 601, 0, H, 'wall'], [231, -40, 0, 241, 0, 240, 'wall'], [481, -40, 0, 491, 0, 240, 'wall'], [241, -40, 0, 481, 0, 50, 'wall'],
   [240, 560, 240, 350, 600, H, 'wall'], [491, 560, 240, 601, 600, H, 'wall'],
-  [791, 90, 215, 831, 206, H, 'wall'], [791, 196, 0, 831, 206, 215, 'wall'], [805, 100, 0, 811, 196, 210, 'doorD'],
+  [804, 90, 215, 831, 206, H, 'wall'], [804, 196, 0, 831, 206, 215, 'wall'], [812, 100, 0, 818, 196, 210, 'doorD'],
   [646, 200, 210, 736, 210, H, 'wall'], [646, 203, 0, 736, 207, 210, 'doorW'],
   [0, 98, 77, 4, 182, 79, 'frame'], [241, 0, 48, 481, 4, 50, 'frame']
 ];
@@ -280,8 +283,9 @@ function glazed(a, b, z0, z1, lo, hi, axis, mull) {
 glazed(100, 180, 79, 223, -20, -12, 'y');
 glazed(121, 231, 0, 240, -40, 0, 'x'); glazed(241, 481, 50, 240, -40, 0, 'x', true); glazed(491, 601, 0, 240, -40, 0, 'x');
 glazed(240, 350, 0, 240, 560, 600, 'x'); glazed(491, 601, 0, 240, 560, 600, 'x');
-box(640, 558, 185, 710, 560, 240, M.frame); const kg = box(646, 557.6, 191, 704, 558, 234, M.glass); kg.castShadow = false;
-obst.push([-40, 100, 0, 180], [121, -40, 601, 0], [240, 560, 350, 600], [491, 560, 601, 600], [791, 90, 831, 206], [646, 200, 736, 210]);
+// kitchen window: high on the north wall, next to the east corner, above the fridge (as in the video)
+box(736, 558, 182, 796, 560, 242, M.frame); const kg = box(742, 557.6, 188, 790, 558, 236, M.glass); kg.castShadow = false; box(734, 554, 180.5, 798, 560, 182, M.frame);
+obst.push([-40, 100, 0, 180], [121, -40, 601, 0], [240, 560, 350, 600], [491, 560, 601, 600], [804, 90, 831, 206], [646, 200, 736, 210]);
 // stairs
 for (let i = 0; i < 10; i++) box(0, 380 + i * 18, 0, 180, 398 + i * 18, (i + 1) * 17.5, M.stair);
 obst.push([0, 380, 180, 560]);
@@ -423,12 +427,41 @@ for (const k of [45, 60]) {
 }
 let tidalSize = 60;
 function syncTidal() { for (const k in tidalG) tidalG[k].visible = +k === tidalSize; const b = document.getElementById('bTidal'); if (b) b.textContent = 'Tidal: ' + tidalSize; }
-// kitchen concept
-[[669, 500, 10, 791, 560, 88, 'kitchen'], [731, 315, 10, 791, 500, 88, 'kitchen'], [669, 503, 0, 791, 560, 10, 'black'], [734, 315, 0, 791, 500, 10, 'black'],
- [667, 498, 88, 791, 560, 92, 'worktop'], [729, 315, 88, 791, 498, 92, 'worktop'], [609, 500, 0, 669, 560, 225, 'kitchen'],
- [614, 499.4, 95, 664, 500, 150, 'screen'], [614, 499.4, 155, 664, 500, 190, 'screen'], [712, 525, 150, 791, 560, 225, 'walnut'], [745, 380, 92, 785, 440, 92.4, 'screen']]
-  .forEach(k => box(k[0], k[1], k[2], k[3], k[4], k[5], M[k[6]], furn));
-obst.push([609, 498, 791, 560], [729, 315, 791, 498]);
+// ---------- kitchen: the user's chosen design (his reference renders), same parts as the SketchUp model Kuhinja_stan.skp ----------
+const KIT_PARTS = [["Stupovi", "Plint_stupovi", 609, 502, 0, 748, 560, 10, "plinth"], ["Stupovi", "Korpus_frizider", 609, 500, 10, 669, 560, 257, "base"], ["Stupovi", "Vrata_zamrzivac", 609.3, 498, 10.5, 668.7, 500, 82, "base"], ["Stupovi", "Vrata_frizider", 609.3, 498, 82.3, 668.7, 500, 187, "base"], ["Stupovi", "Vrata_gore_frizider", 609.3, 498, 187.3, 668.7, 500, 256.7, "base"], ["Stupovi", "Korpus_pecnica_mikro", 669, 500, 10, 729, 560, 257, "base"], ["Stupovi", "Ladica_stup_1", 669.3, 498, 10.5, 728.7, 500, 33, "base"], ["Stupovi", "Ladica_stup_2", 669.3, 498, 33.3, 728.7, 500, 57, "base"], ["Stupovi", "Pecnica", 669.3, 497.5, 57.3, 728.7, 500, 117, "blackglass"], ["Stupovi", "Mikrovalna", 669.3, 497.5, 117.3, 728.7, 500, 162, "blackglass"], ["Stupovi", "Vrata_gore_pecnica", 669.3, 498, 162.3, 728.7, 500, 256.7, "base"], ["Stupovi", "Rucka_pecnica", 674, 496, 107, 724, 497.5, 108.5, "champ"], ["Stupovi", "Rucka_mikro", 674, 496, 153, 724, 497.5, 154.5, "champ"], ["Stupovi", "Gumb_pecnica_L", 675, 496.3, 111.5, 678, 497.5, 114.5, "champ"], ["Stupovi", "Gumb_pecnica_D", 720, 496.3, 111.5, 723, 497.5, 114.5, "champ"], ["Stupovi", "Gumb_mikro_L", 675, 496.3, 156.5, 678, 497.5, 159.5, "champ"], ["Stupovi", "Gumb_mikro_D", 720, 496.3, 156.5, 723, 497.5, 159.5, "champ"], ["Stupovi", "Blenda_uz_stup", 729, 498, 10.5, 744, 500, 88, "base"], ["Baza_istok", "Plint_istok", 748, 358, 0, 804, 502, 10, "plinth"], ["Baza_istok", "Plint_kut_SI", 748, 502, 0, 804, 560, 10, "plinth"], ["Baza_istok", "Korpus_kut_SI", 744, 500, 10, 804, 560, 88, "base"], ["Baza_istok", "Korpus_uski_30", 746, 470, 10, 804, 500, 88, "base"], ["Baza_istok", "Front_uski_30", 744, 470.3, 10.5, 746, 499.7, 84, "base"], ["Baza_istok", "Korpus_ladicar_90", 746, 380, 10, 804, 470, 88, "base"], ["Baza_istok", "Ladica_1", 744, 380.3, 10.5, 746, 469.7, 33, "base"], ["Baza_istok", "Ladica_2", 744, 380.3, 33.3, 746, 469.7, 58, "base"], ["Baza_istok", "Ladica_3", 744, 380.3, 58.3, 746, 469.7, 84, "base"], ["Baza_istok", "Blenda_20", 744, 360, 10.5, 746, 380, 88, "base"], ["Baza_istok", "Gola_istok", 745, 380, 84.3, 746, 500, 88, "plinth"], ["Baza_jug", "Plint_jug", 609, 300, 0, 804, 354, 10, "plinth"], ["Baza_jug", "Korpus_perilica", 609, 300, 10, 669, 358, 88, "base"], ["Baza_jug", "Front_perilica_posudja", 609.3, 358, 10.5, 668.7, 360, 84, "base"], ["Baza_jug", "Korpus_sudoper", 669, 300, 10, 744, 358, 88, "base"], ["Baza_jug", "Vrata_sudoper_L", 669.3, 358, 10.5, 706.35, 360, 84, "base"], ["Baza_jug", "Vrata_sudoper_D", 706.65, 358, 10.5, 743.7, 360, 84, "base"], ["Baza_jug", "Korpus_kut_JI", 744, 300, 10, 804, 358, 88, "base"], ["Baza_jug", "Gola_jug", 609, 358, 84.3, 744, 359, 88, "plinth"], ["Radna_ploca", "Ploca_jug", 609, 300, 88, 804, 361, 90, "stone"], ["Radna_ploca", "Ploca_istok", 743, 361, 88, 804, 498, 90, "stone"], ["Radna_ploca", "Ploca_kut_SI", 729, 498, 88, 804, 560, 90, "stone"], ["Radna_ploca", "Obloga_jug", 669, 300, 90, 774, 301, 150, "stone"], ["Radna_ploca", "Obloga_istok", 803, 340, 90, 804, 560, 150, "stone"], ["Radna_ploca", "Kutna_obloga", 774, 300, 90, 804, 340, 259, "shaft"], ["Uredjaji", "Indukcija_80", 750, 385, 90, 801, 465, 90.6, "blackglass"], ["Uredjaji", "Sudoper_rub", 683, 312, 90, 730, 352, 90.3, "inox"], ["Uredjaji", "Sudoper_dno", 685, 314, 90.3, 728, 350, 90.4, "sinkIn"], ["Uredjaji", "Slavina_tijelo", 704.5, 304, 90, 707.5, 307, 122, "inox"], ["Uredjaji", "Slavina_izljev", 704.5, 304, 122, 707.5, 324, 125, "inox"], ["Uredjaji", "Slavina_vrh", 704.5, 321, 114, 707.5, 324, 122, "inox"], ["Uredjaji", "Bojler_Viessmann", 619, 302, 148, 659, 337, 220, "boiler"], ["Uredjaji", "Bojler_cijevi", 624, 303, 92, 654, 312, 148, "inox"], ["Gornji", "Bojler_stranica_L", 609, 300, 90, 611, 345, 257, "base"], ["Gornji", "Bojler_stranica_D", 667, 300, 90, 669, 345, 257, "base"], ["Gornji", "Bojler_strop", 611, 300, 255, 667, 345, 257, "base"], ["Gornji", "Bojler_dno", 611, 330, 90, 667, 345, 92, "base"], ["Gornji", "Vrata_bojler", 609.3, 345, 90.5, 668.7, 347, 256.7, "base"], ["Gornji", "Resetka_1", 616, 347, 238, 662, 347.3, 239.2, "vent"], ["Gornji", "Resetka_2", 616, 347, 242, 662, 347.3, 243.2, "vent"], ["Gornji", "Resetka_3", 616, 347, 246, 662, 347.3, 247.2, "vent"], ["Gornji", "Resetka_4", 616, 347, 250, 662, 347.3, 251.2, "vent"], ["Gornji", "Korpus_gornji", 769, 370, 150, 804, 480, 240, "upper"], ["Gornji", "Vrata_gornji_1", 767, 370.3, 150, 769, 406.55, 240, "upper"], ["Gornji", "Vrata_gornji_2", 767, 406.84999999999997, 150, 769, 443.15000000000003, 240, "upper"], ["Gornji", "Vrata_gornji_3", 767, 443.45, 150, 769, 479.7, 240, "upper"], ["Gornji", "Napa_letvica", 772, 398, 149.2, 800, 452, 150, "inox"], ["Gornji", "LED_traka", 766.5, 371, 149.4, 769, 479, 150, "led"]];
+const KIT = [{name: 'orah', wood: 'walnut'}, {name: 'hrast', wood: 'oak'}, {name: 'greige', wood: null}];
+let kitIx = 0;
+const stoneTex = canvasTex(1024, 1024, (g, w, h) => {   // light beige stone (worktop + splashback), soft clouds and fine veins
+  const R = rnd(41); g.fillStyle = '#e3d8c6'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 90; i++) { const x = R() * w, y = R() * h, r = 40 + R() * 160, gr = g.createRadialGradient(x, y, 0, x, y, r);
+    const c = R() < 0.5 ? '214,199,176' : '238,231,219'; gr.addColorStop(0, `rgba(${c},0.28)`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  for (let i = 0; i < 26; i++) { let x = R() * w, y = R() * h; g.beginPath(); g.moveTo(x, y);
+    for (let k = 0; k < 7; k++) { x += (R() - 0.3) * 160; y += (R() - 0.5) * 70; g.lineTo(x, y); }
+    g.strokeStyle = R() < 0.7 ? `rgba(176,152,120,${0.10 + R() * 0.16})` : `rgba(250,246,238,${0.3 + R() * 0.3})`; g.lineWidth = 0.6 + R() * 1.8; g.stroke(); }
+}, 1, 1);
+const kWood = {walnut: WOOD.walnut.map, oak: WOOD.oak.map};   // shared maps; vertical grain comes from the UVs below
+Object.assign(M, {kBase: mat('#cdc6bb', {roughness: 0.62}), kUpper: new THREE.MeshStandardMaterial({color: 0xffffff, map: kWood.walnut, roughness: 0.5}),
+  kPlinth: mat('#4b3d2e', {roughness: 0.4, metalness: 0.5}), kStone: new THREE.MeshStandardMaterial({color: 0xffffff, map: stoneTex, roughness: 0.3}),
+  kGlass: new THREE.MeshPhysicalMaterial({color: C('#0c0c0d'), roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.03}),
+  kInox: mat('#cfcfd1', {roughness: 0.32, metalness: 0.6}), kSinkIn: mat('#8e8e90', {roughness: 0.35, metalness: 0.8}), kVent: mat('#2a2622', {roughness: 0.8}),
+  kBoiler: mat('#f5f5f5', {roughness: 0.4}), kRing: mat('#2c2c30', {roughness: 0.3}),
+  kLed: new THREE.MeshStandardMaterial({color: C('#fff3dc'), emissive: C('#ffe2b0'), emissiveIntensity: 0})});
+const KMAT = {plinth: 'kPlinth', base: 'kBase', upper: 'kUpper', champ: 'champ', blackglass: 'kGlass', stone: 'kStone', shaft: 'wall',
+  inox: 'kInox', sinkIn: 'kSinkIn', boiler: 'kBoiler', vent: 'kVent', led: 'kLed'};
+const kitchenG = new THREE.Group(); furn.add(kitchenG);
+KIT_PARTS.forEach(([g, n, x0, y0, z0, x1, y1, z1, k]) => {
+  if (n === 'Slavina_tijelo') { cyl((x0 + x1) / 2, (y0 + y1) / 2, z0, z1, 1.6, M.kInox, kitchenG, 20); return; }
+  const me = box(x0, y0, z0, x1, y1, z1, M[KMAT[k]], kitchenG, k !== 'led' && k !== 'boiler');
+  if (k === 'stone') me.geometry = worldUV(me.geometry, false, 160, 160);
+  if (k === 'upper') me.geometry = worldUV(me.geometry, true, 100, 60);
+});
+[[762, 405, 9], [762, 445, 7], [789, 405, 7], [789, 445, 9], [775, 425, 6]].forEach(([x, y, r]) => { cyl(x, y, 90.6, 90.63, r, M.kRing, kitchenG, 40); cyl(x, y, 90.6, 90.66, r - 0.5, M.kGlass, kitchenG, 40); });
+cyl(706, 318, 90.4, 90.45, 2.2, M.kInox, kitchenG, 20);   // drain
+const kitLight = new THREE.PointLight(C('#ffe2b4'), 0, 2.4, 2); kitLight.position.set(752 * S, 1.38, -425 * S); scene.add(kitLight);
+function syncKit() { const w = KIT[kitIx].wood; if (w) { M.kUpper.map = kWood[w]; M.kUpper.color.set(0xffffff); } else { M.kUpper.map = null; M.kUpper.color.copy(M.kBase.color); }
+  M.kUpper.needsUpdate = true; const b = document.getElementById('bKit'); if (b) b.textContent = 'Kuhinja gore: ' + KIT[kitIx].name; }
+ao(609, 300, 804, 361, 0.15, 0.5); ao(743, 361, 804, 560, 0.15, 0.5); ao(609, 498, 744, 560, 0.15, 0.5);
+obst.push([609, 300, 804, 361], [743, 361, 804, 560], [609, 496, 744, 560]);
 
 // ---------- curtains: white sheer, ceiling track, over every window ----------
 const curtains = new THREE.Group(); scene.add(curtains);
@@ -471,7 +504,7 @@ const tidal = new THREE.PointLight(C('#ffd9a8'), 0.35, 9, 2); tidal.position.set
 const fill = new THREE.PointLight(C('#ffffff'), 0.25, 12, 2); fill.position.set(4.2, 2.3, -2.6); scene.add(fill);
 
 let evening = false;
-const lampOn = {tidal: false, onda: false, podna: false, ok: false};
+const lampOn = {tidal: false, onda: false, podna: false, ok: false, kuhinja: false};
 let tidalDim = 1;   // dimmer level for the Tidal, 5-100 %
 function setLight() {
   sun.visible = !evening; scene.background = C(evening ? '#1d2733' : '#cfe0ea'); scene.environment = evening ? envNight : envDay;
@@ -485,10 +518,11 @@ function setLight() {
   const ar = on.podna && floorLamp === 'arigato', ny = on.podna && floorLamp === 'nymane';
   ari.intensity = ar ? 2.2 * warm : 0; M.ariIn.emissiveIntensity = ar ? 1.4 : 0;
   nymSpots.forEach(l => l.intensity = ny ? 1.6 * warm : 0); M.lens.emissiveIntensity = ny ? 2.2 : 0;
+  kitLight.intensity = on.kuhinja ? 1.3 * warm : 0; M.kLed.emissiveIntensity = on.kuhinja ? 2.4 : 0;
   if (okLight) { okLight.intensity = on.ok ? 1.8 * warm : 0; M.okShade.emissiveIntensity = on.ok ? 2.4 : 0.12; }
   document.querySelectorAll('#lampRow button[data-lamp]').forEach(b => { const k = b.dataset.lamp; if (k in on) b.classList.toggle('on', on[k]); });
   // at night the room's bounce light (environment map) comes from the lamps, so it follows which lamps are on and how far the Tidal is dimmed
-  const bounce = evening ? 0.08 + 0.55 * (on.tidal ? tl : 0) + 0.12 * on.onda + 0.12 * on.podna + 0.2 * on.ok : 1;
+  const bounce = evening ? 0.08 + 0.55 * (on.tidal ? tl : 0) + 0.12 * on.onda + 0.12 * on.podna + 0.2 * on.ok + 0.06 * on.kuhinja : 1;
   scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { if ('envMapIntensity' in m) m.envMapIntensity = Math.min(1, bounce); }); });
   M.glow.emissiveIntensity = evening ? 1.6 : 0.4; M.ceil.emissiveIntensity = evening ? 0.03 : 0.3;
   M.grass.color = C(evening ? '#2a3326' : '#7d9a63'); renderer.toneMappingExposure = evening ? 1.25 : 1.0;
@@ -567,6 +601,8 @@ fetch('data.json').then(r => r.json()).then(d => {
   { const parts = [[smoothUV(geomLocal(d.oleBack), 4, 4), M.hemp], [smoothUV(geomLocal(d.oleSeat), 4, 4), M.hemp], [geomLocal(d.oleFrame), M.bronze], [geomLocal(d.oleGlide), M.bronze]];
     chairSpots.forEach(c => { const g = new THREE.Group(); parts.forEach(([geo, m]) => add(new THREE.Mesh(geo, m), true, true, g)); g.position.set(c[0] * S, 0, -c[1] * S); g.rotation.y = (c[2] + 90) * Math.PI / 180; furn.add(g); }); }
   if (VARIANT === 'polygon') { meshFrom(d.polyTop, M.oak, furn, 'h'); meshFrom(d.polyWire, M.black, furn); }
+  // true wall positions from the plan dimensions (kitchen 195 x 260 cm, outer wall 30 cm)
+  d.walls = d.walls.map(p => p.map(([x, y]) => [Math.abs(x - 791) < 1 ? 804 : x, x > 600 && x < 792 && Math.abs(y - 315.1) < 0.5 ? 300 : x > 600 && x < 792 && Math.abs(y - 304.9) < 0.5 ? 290 : y]));
   d.walls.forEach(p => { prism(p, 0, H, M.wall); wallPolys.push(p); });
   document.getElementById('load').remove();
 }).catch(() => { document.getElementById('load').textContent = 'Kauč se nije učitao, osvježi stranicu.'; });
@@ -575,7 +611,7 @@ fetch('data.json').then(r => r.json()).then(d => {
 const st = {x: 700, y: 85, yaw: 168, pitch: -4, eye: 160, sit: false};
 const views = [
   ['Ulaz', 700, 85, 168, -4, false], ['Kauč i stolić', 420, 95, 160, -24, false], ['Sofa', 290, 245, 180, -6, true], ['TV zid', 40, 215, 12, -6, false],
-  ['Blagovaonica', 300, 330, 42, -10, false], ['Kuhinja', 700, 430, 196, -8, false]
+  ['Blagovaonica', 300, 330, 42, -10, false], ['Kuhinja', 615, 440, 330, -14, false], ['Kuhinja iz blagovaonice', 480, 430, 0, -7, false]
 ];
 document.getElementById('views').innerHTML = views.map((v, i) => `<button data-v="${i}">${v[0]}</button>`).join('');
 document.getElementById('views').addEventListener('click', e => {
@@ -606,6 +642,7 @@ document.getElementById('bInfo').onclick = () => { const p = document.getElement
 document.getElementById('bTidal').onclick = () => { tidalSize = tidalSize === 60 ? 45 : 60; syncTidal(); };
 document.getElementById('bFloor').onclick = () => { floorLamp = floorLamp === 'arigato' ? 'nymane' : 'arigato'; syncFloorLamp(); };
 document.getElementById('bTv').onclick = () => { tvSize = tvSize === 55 ? 65 : 55; syncTv(); };
+document.getElementById('bKit').onclick = () => { kitIx = (kitIx + 1) % KIT.length; syncKit(); };
 document.getElementById('bOnda').onclick = () => { ondaIx = (ondaIx + 1) % ONDA.length; paintOnda(); };
 function syncCurt() { document.getElementById('bCurt').classList.toggle('on', curtains.visible); }
 document.getElementById('bCurt').onclick = () => { curtains.visible = !curtains.visible; syncCurt(); };
@@ -614,7 +651,7 @@ const R = 18;
 function segDist(px, py, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(px - ax - t * dx, py - ay - t * dy); }
 function inPoly(x, y, p) { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { if (((p[i][1] > y) !== (p[j][1] > y)) && (x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0])) c = !c; } return c; }
 function blocked(x, y) {
-  if (x < -5 || x > 800 || y < -5 || y > 565) return true;
+  if (x < -5 || x > 815 || y < -5 || y > 565) return true;
   const rects = obst.concat([VARIANT === 'aire' ? tableRects.aire : tableRects.poly]);
   for (const r of rects) if (x > r[0] - R && x < r[2] + R && y > r[1] - R && y < r[3] + R) return true;
   for (const p of wallPolys) { if (inPoly(x, y, p)) return true; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; if (segDist(x, y, a[0], a[1], b[0], b[1]) < R) return true; } }
@@ -667,12 +704,12 @@ document.getElementById('bFull').onclick = async () => {
 };
 
 const KEY = 'stan-setnja-v1';
-const snap = () => ({x: st.x, y: st.y, yaw: st.yaw, pitch: st.pitch, sit: st.sit, evening, curt: curtains.visible, wood, tv: tvSize, onda: ondaIx, tidal: tidalSize, floor: floorLamp, lamps: {...lampOn}, dim: tidalDim});
+const snap = () => ({x: st.x, y: st.y, yaw: st.yaw, pitch: st.pitch, sit: st.sit, evening, curt: curtains.visible, wood, tv: tvSize, onda: ondaIx, tidal: tidalSize, floor: floorLamp, lamps: {...lampOn}, dim: tidalDim, kit: kitIx});
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(snap())); } catch (e) {} };
 setInterval(save, 3000); addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 const boot = d => {
-  if (d && typeof d.x === 'number') { Object.assign(st, {x: d.x, y: d.y, yaw: d.yaw, pitch: d.pitch, sit: !!d.sit}); evening = !!d.evening; if (d.curt === false) curtains.visible = false; if (d.wood) wood = d.wood; if (d.tv === 55 || d.tv === 65) tvSize = d.tv; if (d.onda >= 0 && d.onda < ONDA.length) ondaIx = d.onda; if (d.tidal === 45 || d.tidal === 60) tidalSize = d.tidal; if (d.floor === 'arigato' || d.floor === 'nymane') floorLamp = d.floor; if (d.dim > 0) tidalDim = d.dim; if (d.lamps) { for (const k in lampOn) lampOn[k] = !!d.lamps[k]; } else for (const k in lampOn) lampOn[k] = evening; }
-  syncSit(); setLight(); syncCurt(); syncWood(); syncTv(); paintOnda(); syncTidal(); syncFloorLamp();
+  if (d && typeof d.x === 'number') { Object.assign(st, {x: d.x, y: d.y, yaw: d.yaw, pitch: d.pitch, sit: !!d.sit}); evening = !!d.evening; if (d.curt === false) curtains.visible = false; if (d.wood) wood = d.wood; if (d.tv === 55 || d.tv === 65) tvSize = d.tv; if (d.onda >= 0 && d.onda < ONDA.length) ondaIx = d.onda; if (d.tidal === 45 || d.tidal === 60) tidalSize = d.tidal; if (d.floor === 'arigato' || d.floor === 'nymane') floorLamp = d.floor; if (d.dim > 0) tidalDim = d.dim; if (d.kit >= 0 && d.kit < KIT.length) kitIx = d.kit; if (d.lamps) { for (const k in lampOn) lampOn[k] = !!d.lamps[k]; } else for (const k in lampOn) lampOn[k] = evening; }
+  syncSit(); setLight(); syncCurt(); syncWood(); syncTv(); paintOnda(); syncTidal(); syncFloorLamp(); syncKit();
 };
 let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
 boot(saved);
