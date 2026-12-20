@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stan">
+<meta name="theme-color" content="#1d2733">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Šetnja stanom</title>
+<style>
+:root{color-scheme:light;--ink:#14212b;--chip:rgba(255,255,255,.86);--acc:#b0302a}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#dfe6ea;font:15px/1.4 "Hanken Grotesk",system-ui,sans-serif;color:var(--ink);touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&display=swap">
+</head>
+<body>
+<div id="app">
+<style>
+#top{position:fixed;left:0;right:0;top:0;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none;z-index:3}
+#top h1{margin:0 8px 0 2px;font-size:17px;font-weight:800;text-shadow:0 1px 8px rgba(255,255,255,.8)}
+.row{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto}
+button{font:600 14px/1 "Hanken Grotesk",system-ui,sans-serif;color:var(--ink);background:var(--chip);border:0;border-radius:999px;padding:0 14px;min-height:40px;box-shadow:0 2px 10px rgba(0,0,0,.12);cursor:pointer;backdrop-filter:blur(6px)}
+button.on{background:var(--ink);color:#fff}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#joy{position:fixed;left:22px;bottom:26px;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.75);box-shadow:0 4px 18px rgba(0,0,0,.18);z-index:3;touch-action:none}
+#knob{position:absolute;left:41px;top:41px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#hint{position:fixed;right:14px;bottom:18px;max-width:300px;text-align:right;font-size:13px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);z-index:3;pointer-events:none}
+#views{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;touch-action:pan-x;padding-bottom:2px}
+#views::-webkit-scrollbar{display:none}
+#views button{flex:0 0 auto}
+.panel{background:rgba(255,255,255,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:18px;padding:8px;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+@media (max-width:560px){
+  #top{padding:8px 10px;gap:6px}
+  #top h1{font-size:14px;width:100%}
+  button{font-size:13px;min-height:34px;padding:0 11px}
+  .row{gap:5px}
+  #joy{width:112px;height:112px;left:16px;bottom:20px}
+  #knob{left:33px;top:33px;width:44px;height:44px}
+  #hint{font-size:12px;max-width:190px}
+}
+#app{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden}
+#top{padding-top:max(10px,env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+#joy{left:max(22px,calc(env(safe-area-inset-left) + 10px));bottom:max(26px,calc(env(safe-area-inset-bottom) + 10px))}
+html.rot #app{transform-origin:0 0}
+/* landscape (real or turned) on a phone: hide the title, tighter controls */
+@media (max-height:500px){ #views{flex-wrap:wrap;overflow:visible} #top h1{display:none} #top{padding:6px 10px;gap:5px} button{font-size:13px;min-height:32px;padding:0 10px} #joy{width:104px;height:104px;left:14px;bottom:14px} #knob{left:29px;top:29px;width:44px;height:44px} #hint{display:none} }
+html.rot #views,#x{flex-wrap:wrap;overflow:visible} html.rot #top h1{display:none} html.rot #top{padding:6px 10px;gap:5px} html.rot button{font-size:13px;min-height:32px;padding:0 10px} html.rot #joy{width:104px;height:104px;left:14px;bottom:14px} html.rot #knob{left:29px;top:29px;width:44px;height:44px} html.rot #hint{display:none}
+#load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--chip);padding:12px 18px;border-radius:14px;font-weight:600;z-index:4}
+</style>
+<div id="top">
+  <h1>Moj stan · šetnja</h1>
+  <div class="row" id="views"></div>
+  <div class="row">
+    <button id="bLight">Večer</button>
+    <button id="bSit">Sjedni</button>
+    <button id="bLamps">Svjetla ▾</button>
+    <button id="bOpts">Opcije ▾</button>
+    <button id="bInfo">Odluke</button>
+    <button id="bFull">⤢ Horizontalno</button>
+  </div>
+  <div class="row panel" id="optRow" style="display:none">
+    <button id="bTidal">Tidal: 60</button>
+    <button id="bFloor">Podna: Arigato</button>
+    <button id="bTv">TV: 55"</button>
+    <button id="bOnda">Onda: smeđa</button>
+    <button id="bWood">Drvo: natural oak</button>
+    <button id="bCurt" class="on">Zavjese</button>
+  </div>
+  <div class="row panel" id="lampRow" style="display:none">
+    <button data-lamp="tidal">Tidal (strop)</button>
+    <label id="dimBox" style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.85);border-radius:999px;padding:4px 12px;font:600 13px system-ui">Dimmer <input id="tidalDim" type="range" min="5" max="100" value="100" style="width:110px"> <span id="dimVal">100%</span></label>
+    <button data-lamp="onda">Onda (stol)</button>
+    <button data-lamp="podna">Podna uz kauč</button>
+    <button data-lamp="ok">Økensand (kut)</button>
+    <button data-lamp="all">Sve</button>
+    <button data-lamp="none">Ništa</button>
+  </div>
+</div>
+<div id="joy"><div id="knob"></div></div>
+<div id="hint">Lijevo: joystick za hodanje · Desno: povuci prstom za gledanje<br>Računalo: WASD / strelice + povuci mišem</div>
+<div id="load">Učitavam stan…</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<div id="info" style="display:none;position:fixed;left:12px;right:12px;bottom:12px;max-width:440px;max-height:55vh;overflow:auto;background:rgba(255,255,255,.94);color:#222;border-radius:14px;padding:14px 16px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:20">
+<b>Arhitektove odluke</b>
+<ul style="margin:8px 0 0;padding-left:18px">
+<li><b>TV 65"</b>: na 2,7 m od kauča daje ~30° vidnog polja i pokriva ~2/3 Lakea.</li>
+<li><b>Pod</b> je usklađen s tvojim pravim laminatom iz videa (srednji topli hrast, duge daske).</li>
+<li><b>Natural oak</b> na Prostoria drvu (tvoj izbor): svijetli hrast razbija tamne mase Lakea, keramike i bronce i drži prostor prozračnim.</li>
+<li><b>Onda u dimno crnoj</b>: prati crni vrh lampe, noge Lakea i crni Arigato.</li>
+<li><b>Bijele lanene zavjese</b> do poda na svim prozorima: raspršuju danje svjetlo i smiruju velike staklene plohe.</li>
+<li><b>Bez Polygon fotelje</b> (tvoja odluka): u kutu između prozora i balkonskih vrata stoji <b>IKEA Økensand</b> podna lampa (154 cm, plisirano bijelo sjenilo, noge od bukve).</li>
+<li><b>Dekor</b>: knjige i visoka vaza s granama na lijevom kraju Lakea (ne zaklanjaju ekran), knjiga i crna zdjelica na stoliću, niska keramička zdjela na stolu.</li>
+<li><b>Podna lampa uz kauč: Grupa Arigato</b> (crna, skulpturalna; gumbom <b>Podna</b> usporedi s IKEA Nymåne s 3 reflektora): jedan dizajnerski komad koji se vidi drži razinu sobe.</li>
+<li><b>Tidal na dimmeru</b>: navečer ga spusti na 20–40 %, a puno svjetlo samo kad treba.</li>
+<li><b>Stropna lampa Lodes Tidal 60 u champagne boji</b> (Ø60 × 6,1 cm; gumbom usporedi s Tidal 45): za dnevni dio od ~4 × 3,8 m po proporciji odgovara 60, a champagne se veže uz broncu stola i Oleandra.</li>
+<li><b>Svjetlo</b>: odsjaji prostorije na keramici, staklu i ekranu, mekše sjene i tekstura tkanina (bouclé, tkanje, lan).</li>
+</ul></div>
+</div>
+<script>
+{
+const VARIANT = 'polygon';
+const S = 0.01;
+const C = h => new THREE.Color(h).convertSRGBToLinear();
+const renderer = new THREE.WebGLRenderer({antialias: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.getElementById('app').prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = C('#cfe0ea');
+const cam = new THREE.PerspectiveCamera(72, 1, 0.05, 80);
+cam.rotation.order = 'YXZ';
+
+// ---------- helpers (all inputs in cm, plan X east, Y north, Z up) ----------
+function mat(hex, o = {}) { return new THREE.MeshStandardMaterial(Object.assign({color: C(hex), roughness: 0.8, metalness: 0}, o)); }
+function add(mesh, cast = true, recv = true, parent = scene) { mesh.castShadow = cast; mesh.receiveShadow = recv; parent.add(mesh); return mesh; }
+function box(x0, y0, z0, x1, y1, z1, m, parent, cast = true) {
+  const g = new THREE.BoxGeometry((x1 - x0) * S, (z1 - z0) * S, (y1 - y0) * S);
+  const me = new THREE.Mesh(g, m); me.position.set((x0 + x1) / 2 * S, (z0 + z1) / 2 * S, -(y0 + y1) / 2 * S);
+  return add(me, cast, true, parent);
+}
+function prism(pts, z0, z1, m, parent, cast = true) {
+  const sh = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0] * S, p[1] * S)));
+  const g = new THREE.ExtrudeGeometry(sh, {depth: (z1 - z0) * S, bevelEnabled: false, curveSegments: 24});
+  g.rotateX(-Math.PI / 2);
+  const me = new THREE.Mesh(g, m); me.position.y = z0 * S;
+  return add(me, cast, true, parent);
+}
+function cyl(x, y, z0, z1, r, m, parent, seg = 24, r2) {
+  const g = new THREE.CylinderGeometry((r2 ?? r) * S, r * S, (z1 - z0) * S, seg);
+  const me = new THREE.Mesh(g, m); me.position.set(x * S, (z0 + z1) / 2 * S, -y * S);
+  return add(me, true, true, parent);
+}
+function rod(a, b, r, m, parent) {
+  const A = new THREE.Vector3(a[0] * S, a[2] * S, -a[1] * S), B = new THREE.Vector3(b[0] * S, b[2] * S, -b[1] * S);
+  const d = new THREE.Vector3().subVectors(B, A), len = d.length();
+  const me = new THREE.Mesh(new THREE.CylinderGeometry(r * S, r * S, len, 10), m);
+  me.position.copy(A).addScaledVector(d, 0.5);
+  me.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+  return add(me, true, false, parent);
+}
+function lathe(x, y, z0, prof, m, parent, seg = 32) {
+  const g = new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(p[0] * S, p[1] * S)), seg);
+  const me = new THREE.Mesh(g, m); me.position.set(x * S, z0 * S, -y * S);
+  return add(me, true, false, parent);
+}
+function arc(cx, cy, r, a0, a1, n) { const o = []; for (let i = 0; i <= n; i++) { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; o.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return o; }
+function rotp(p, cx, cy, ang) { const c = Math.cos(ang * Math.PI / 180), s = Math.sin(ang * Math.PI / 180); return [cx + (p[0] - cx) * c - (p[1] - cy) * s, cy + (p[0] - cx) * s + (p[1] - cy) * c]; }
+function canvasTex(w, h, draw, rx, ry) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.encoding = THREE.sRGBEncoding;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t;
+}
+function worldUV(g, vert, tw = 120, th = 72) {
+  g = g.index ? g.toNonIndexed() : g; g.computeVertexNormals();
+  const p = g.attributes.position, uv = new Float32Array(p.count * 2), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
+  for (let i = 0; i < p.count; i += 3) {
+    a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1); c.fromBufferAttribute(p, i + 2);
+    n.subVectors(c, b).cross(new THREE.Vector3().subVectors(a, b)); const ax = Math.abs(n.x), ay = Math.abs(n.y), az = Math.abs(n.z);
+    for (let k = 0; k < 3; k++) { const x = p.getX(i + k) / S, y = p.getY(i + k) / S, z = p.getZ(i + k) / S; let u, v;
+      if (ay >= ax && ay >= az) { u = x; v = z; } else { const h = ax > az ? z : x; if (vert) { u = y; v = h; } else { u = h; v = y; } }
+      uv[(i + k) * 2] = u / tw; uv[(i + k) * 2 + 1] = v / th; } }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return g;
+}
+function smoothUV(g, tw, th) {
+  const p = g.attributes.position, n = g.attributes.normal, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i) / S, y = p.getY(i) / S, z = p.getZ(i) / S, ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i));
+    let u, v; if (ay >= ax && ay >= az) { u = x; v = z; } else if (ax >= az) { u = z; v = y; } else { u = x; v = y; }
+    uv[i * 2] = u / tw; uv[i * 2 + 1] = v / th; }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return g;
+}
+// height field drawn on a canvas -> tangent-space normal map
+function normalTex(size, draw, strength = 2.5) {
+  const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); draw(g, size);
+  const src = g.getImageData(0, 0, size, size).data, out = g.createImageData(size, size), H = (x, y) => src[(((y + size) % size) * size + ((x + size) % size)) * 4] / 255;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const dx = (H(x + 1, y) - H(x - 1, y)) * strength, dy = (H(x, y + 1) - H(x, y - 1)) * strength, l = Math.hypot(dx, dy, 1), k = (y * size + x) * 4;
+    out.data[k] = (-dx / l * 0.5 + 0.5) * 255; out.data[k + 1] = (dy / l * 0.5 + 0.5) * 255; out.data[k + 2] = (1 / l * 0.5 + 0.5) * 255; out.data[k + 3] = 255; }
+  g.putImageData(out, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+}
+const boucleN = normalTex(256, (g, n) => { const R = rnd(11); g.fillStyle = '#000'; g.fillRect(0, 0, n, n); g.lineWidth = 2.2;
+  for (let i = 0; i < 900; i++) { const x = R() * n, y = R() * n, r = 2 + R() * 4; g.strokeStyle = `rgba(255,255,255,${0.35 + R() * 0.5})`; for (const ox of [-n, 0, n]) for (const oy of [-n, 0, n]) { g.beginPath(); g.arc(x + ox, y + oy, r, 0, 7); g.stroke(); } } }, 3);
+const weaveN = normalTex(256, (g, n) => { const R = rnd(5); for (let y = 0; y < n; y += 4) for (let x = 0; x < n; x += 4) { const v = ((x / 4 + y / 4) % 2 ? 90 : 200) + R() * 50; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, 4, 4); } }, 1.6);
+const linenN = normalTex(256, (g, n) => { const R = rnd(7); g.fillStyle = '#808080'; g.fillRect(0, 0, n, n); for (let x = 0; x < n; x++) { const v = 100 + R() * 110; g.fillStyle = `rgba(${v},${v},${v},.7)`; g.fillRect(x, 0, 1, n); } for (let y = 0; y < n; y += 3) { g.fillStyle = `rgba(255,255,255,${R() * 0.25})`; g.fillRect(0, y, n, 1); } }, 1.2);
+function woodTex(url) { const t = new THREE.TextureLoader().load(url); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; }
+const WOOD = {oak: {map: woodTex('oak.jpg'), name: 'natural oak', r: 0.6}, walnut: {map: woodTex('walnut.jpg'), name: 'european walnut', r: 0.5}};
+function rnd(a) { let s = a; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+
+// ---------- materials ----------
+// floor matched to Pet's real laminate (video, Dec 2026): mid-tone warm oak, slightly olive, long planks with dark bevelled joints, grain along the plank
+const floorTex = canvasTex(1024, 1024, (g, w, h) => {
+  const R = rnd(7), cols = 5, rowsPer = 2, pw = w / cols;
+  for (let c = 0; c < cols; c++) {
+    let y = -R() * h / rowsPer;
+    while (y < h) {
+      const L = h / rowsPer * (0.85 + R() * 0.3), x0 = c * pw;
+      g.fillStyle = `hsl(${32 + R() * 4},${30 + R() * 7}%,${37 + R() * 7}%)`; g.fillRect(x0, y, pw, L);
+      for (let k = 0; k < 34; k++) { const xx = x0 + R() * pw, wv = R() * 8 - 4; g.strokeStyle = R() < 0.5 ? `rgba(80,55,28,${0.06 + R() * 0.1})` : `rgba(215,190,150,${0.05 + R() * 0.08})`; g.lineWidth = 0.6 + R() * 1.8;
+        g.beginPath(); g.moveTo(xx, y); g.bezierCurveTo(xx + wv, y + L / 3, xx - wv, y + 2 * L / 3, xx + wv / 2, y + L); g.stroke(); }
+      if (R() < 0.35) { const kx = x0 + pw * (0.25 + R() * 0.5), ky = y + L * (0.2 + R() * 0.6); for (let r = 2; r < 18; r += 3) { g.strokeStyle = `rgba(85,58,30,${0.18 - r * 0.008})`; g.lineWidth = 1; g.beginPath(); g.ellipse(kx, ky, r * 0.45, r * 1.6, 0, 0, 7); g.stroke(); } }
+      g.fillStyle = 'rgba(60,42,25,.55)'; g.fillRect(x0, y, pw, 2); y += L;
+    }
+    g.fillStyle = 'rgba(60,42,25,.55)'; g.fillRect(c * pw, 0, 2, h);
+  }
+}, 4.3, 3.2);
+const rugTex = canvasTex(256, 256, (g, w, h) => {
+  const R = rnd(3); g.fillStyle = '#8a8a86'; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4) { const v = 120 + R() * 60; g.fillStyle = `rgb(${v},${v},${v - 4})`; g.fillRect(x, y, 3, 2); g.fillStyle = 'rgba(232,225,210,.55)'; g.fillRect(x + 3, y, 1, 4); }
+}, 6, 9);
+// Calligaris P12 Smoke: ash veneer, grey-brown, open straight grain running along the panels
+const ashTex = canvasTex(512, 1024, (g, w, h) => {
+  const R = rnd(31); g.fillStyle = '#6a5c50'; g.fillRect(0, 0, w, h);
+  for (let x = 0; x < w; x += 64) { g.fillStyle = `rgba(${R() < 0.5 ? '40,32,26' : '150,135,120'},${0.05 + R() * 0.08})`; g.fillRect(x, 0, 64, h); }   // veneer leaves
+  for (let k = 0; k < 520; k++) { const x = R() * w, wv = (R() - 0.5) * 14; g.strokeStyle = R() < 0.6 ? `rgba(38,30,24,${0.1 + R() * 0.22})` : `rgba(170,155,138,${0.06 + R() * 0.12})`; g.lineWidth = 0.6 + R() * 1.6;
+    g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + wv, h / 3, x - wv, 2 * h / 3, x + wv / 3, h); g.stroke(); }
+  for (let k = 0; k < 2600; k++) { g.fillStyle = `rgba(30,24,20,${0.15 + R() * 0.25})`; g.fillRect(R() * w, R() * h, 0.8, 2 + R() * 6); }                // open pores
+}, 1, 1);
+const pileN = normalTex(256, (g, n) => { const R = rnd(17); g.fillStyle = '#000'; g.fillRect(0, 0, n, n); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(255,255,255,${0.25 + R() * 0.6})`; g.beginPath(); g.arc(R() * n, R() * n, 1.2 + R() * 1.8, 0, 7); g.fill(); } }, 2.2);
+pileN.repeat.set(40, 60);
+// soft contact shadow (blurred rounded rectangle) for under furniture
+const aoTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.filter = 'blur(22px)'; g.fillStyle = 'rgba(0,0,0,0.9)'; g.beginPath(); g.roundRect ? g.roundRect(48, 48, 160, 160, 26) : g.rect(48, 48, 160, 160); g.fill(); return new THREE.CanvasTexture(c); })();
+const aoMat = new THREE.MeshBasicMaterial({map: aoTex, transparent: true, depthWrite: false, opacity: 0.55, color: 0x000000});
+function ao(x0, y0, x1, y1, z = 0.15, op) { const w = (x1 - x0) * 1.6, h = (y1 - y0) * 1.6, m = new THREE.Mesh(new THREE.PlaneGeometry(w * S, h * S), op ? aoMat.clone() : aoMat);
+  if (op) m.material.opacity = op; m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2 * S, z * S, -(y0 + y1) / 2 * S); m.renderOrder = 1; scene.add(m); }
+const M = {
+  wall: mat('#f3f1ec', {roughness: 0.95}), ceil: mat('#f7f6f3', {roughness: 1, emissive: C('#f2eee6'), emissiveIntensity: 0.3}),
+  floor: new THREE.MeshStandardMaterial({map: floorTex, roughness: 0.55}),
+  frame: mat('#fafafa', {roughness: 0.5}), glass: new THREE.MeshPhysicalMaterial({color: C('#bcd3df'), roughness: 0.05, transmission: 0, transparent: true, opacity: 0.18}),
+  doorW: mat('#efede9', {roughness: 0.6}), doorD: mat('#3a3d42', {roughness: 0.5}), stair: mat('#cfbfa3', {roughness: 0.7}),
+  smoke: new THREE.MeshStandardMaterial({color: 0xffffff, map: ashTex, roughness: 0.6}), bronzeC: mat('#77695d', {roughness: 0.35}), black: mat('#1d1d1d', {roughness: 0.45, metalness: 0.4}),
+  walnut: mat('#7a5034', {roughness: 0.55}), oak: new THREE.MeshStandardMaterial({color: 0xffffff, map: WOOD.oak.map, roughness: 0.6}), cream: new THREE.MeshStandardMaterial({color: C('#ddd4c4'), roughness: 0.97, normalMap: weaveN, normalScale: new THREE.Vector2(0.9, 0.9)}), beige: mat('#cbbfae', {roughness: 0.5, metalness: 0.3}),
+  rug: new THREE.MeshStandardMaterial({map: rugTex, roughness: 1, normalMap: pileN, normalScale: new THREE.Vector2(0.6, 0.6)}), red: new THREE.MeshStandardMaterial({color: C('#a8402e'), roughness: 0.93, normalMap: weaveN, normalScale: new THREE.Vector2(0.3, 0.3)}), hemp: new THREE.MeshStandardMaterial({color: C('#dcd3c4'), roughness: 0.98, normalMap: boucleN, normalScale: new THREE.Vector2(0.9, 0.9)}),
+  pot: mat('#4a4540', {roughness: 0.85}), potT: mat('#b8a99a', {roughness: 0.92}), paper: mat('#e9e4da', {roughness: 0.9}),
+  darkCer: new THREE.MeshStandardMaterial({color: 0xffffff, map: woodTex('ceramic.jpg'), roughness: 0.32}), // Calligaris bronze ceramic (user's swatch)
+  bronze: mat('#5e4824', {roughness: 0.42, metalness: 0.35}), // Calligaris matt bronze (user's swatch)
+  onda: new THREE.MeshPhysicalMaterial({color: 0xffffff, vertexColors: true, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05, side: THREE.DoubleSide, emissive: C('#ffb36b'), emissiveIntensity: 0}),
+  gloss: new THREE.MeshPhysicalMaterial({color: C('#0c0c0c'), roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03}),
+  champ: mat('#d6c7a6', {roughness: 0.4, metalness: 0.4}), glow: new THREE.MeshStandardMaterial({color: C('#fff5e0'), emissive: C('#fff1d6'), emissiveIntensity: 0.4}),
+  kitchen: mat('#d0c9be', {roughness: 0.6}), worktop: mat('#ebe6de', {roughness: 0.4}), screen: mat('#101012', {roughness: 0.2, metalness: 0.2}),
+  grass: mat('#7d9a63', {roughness: 1}), terrace: mat('#b9b4ac', {roughness: 0.9})
+};
+
+// ---------- building ----------
+const H = 259;
+const obst = [];            // collision rects [x0,y0,x1,y1] in cm
+const wallPolys = [];
+box(-1000, -1200, -2, 1800, 1600, -1, M.grass, scene, false);
+box(-40, -260, -1, 831, -40, 0, M.terrace, scene, false);
+box(-40, -40, -1, 831, 600, 0, M.floor, scene, false);
+const ceiling = box(-40, -40, H, 831, 600, H + 12, M.ceil);
+// openings closures
+const O = [
+  [-40, 100, 0, 0, 180, 79, 'wall'], [-40, 100, 223, 0, 180, H, 'wall'],
+  [121, -40, 240, 601, 0, H, 'wall'], [231, -40, 0, 241, 0, 240, 'wall'], [481, -40, 0, 491, 0, 240, 'wall'], [241, -40, 0, 481, 0, 50, 'wall'],
+  [240, 560, 240, 350, 600, H, 'wall'], [491, 560, 240, 601, 600, H, 'wall'],
+  [791, 90, 215, 831, 206, H, 'wall'], [791, 196, 0, 831, 206, 215, 'wall'], [805, 100, 0, 811, 196, 210, 'doorD'],
+  [646, 200, 210, 736, 210, H, 'wall'], [646, 203, 0, 736, 207, 210, 'doorW'],
+  [0, 98, 77, 4, 182, 79, 'frame'], [241, 0, 48, 481, 4, 50, 'frame']
+];
+O.forEach(o => box(o[0], o[1], o[2], o[3], o[4], o[5], M[o[6]]));
+function glazed(a, b, z0, z1, lo, hi, axis, mull) {
+  const f = 6, mid = (lo + hi) / 2;
+  const B = (u0, u1, w0, w1, m) => axis === 'x' ? box(u0, mid - w0, w1, u1, mid + w0, m.z1, m.mm) : box(mid - w0, u0, w1, mid + w0, u1, m.z1, m.mm);
+  const R = (u0, u1, zz0, zz1, th, mm) => axis === 'x' ? box(u0, mid - th, zz0, u1, mid + th, zz1, mm) : box(mid - th, u0, zz0, mid + th, u1, zz1, mm);
+  R(a, b, z0, z0 + f, 4, M.frame); R(a, b, z1 - f, z1, 4, M.frame); R(a, a + f, z0 + f, z1 - f, 4, M.frame); R(b - f, b, z0 + f, z1 - f, 4, M.frame);
+  if (mull) { const c = (a + b) / 2; R(c - 4, c + 4, z0 + f, z1 - f, 4, M.frame); }
+  const g = R(a + f, b - f, z0 + f, z1 - f, 0.5, M.glass); g.castShadow = false;
+}
+glazed(100, 180, 79, 223, -20, -12, 'y');
+glazed(121, 231, 0, 240, -40, 0, 'x'); glazed(241, 481, 50, 240, -40, 0, 'x', true); glazed(491, 601, 0, 240, -40, 0, 'x');
+glazed(240, 350, 0, 240, 560, 600, 'x'); glazed(491, 601, 0, 240, 560, 600, 'x');
+box(640, 558, 185, 710, 560, 240, M.frame); const kg = box(646, 557.6, 191, 704, 558, 234, M.glass); kg.castShadow = false;
+obst.push([-40, 100, 0, 180], [121, -40, 601, 0], [240, 560, 350, 600], [491, 560, 601, 600], [791, 90, 831, 206], [646, 200, 736, 210]);
+// stairs
+for (let i = 0; i < 10; i++) box(0, 380 + i * 18, 0, 180, 398 + i * 18, (i + 1) * 17.5, M.stair);
+obst.push([0, 380, 180, 560]);
+
+// ---------- furniture ----------
+const furn = new THREE.Group(); scene.add(furn);
+// Lake 225 (X1-55, Y105-330)
+// real Calligaris Lake geometry comes from data.json (lakeWood / lakeTop / lakeLegs / lakeGlide)
+obst.push([1, 105, 55, 330]);
+// TV
+// Sony Bravia 6 OLED (2026), official sizes without stand: 55" K-55A60 1224 x 709 x 40 mm, 65" K-65A60 1443 x 832 x 40 mm; stand lifts the panel ~3 cm
+const TVS = {55: {w: 122.4, h: 70.9, lift: 3.1, label: '55"'}, 65: {w: 144.3, h: 83.2, lift: 3.0, label: '65"'}};
+const tvG = {}; const TV_Y = 255, TV_X = 28, LAKE_TOP = 51.8;
+for (const k of [55, 65]) {
+  const t = TVS[k], g = new THREE.Group(), z0 = LAKE_TOP + t.lift, y0 = TV_Y - t.w / 2, y1 = TV_Y + t.w / 2;
+  box(TV_X - 2.2, y0, z0, TV_X + 1.8, y1, z0 + t.h, M.black, g);                    // 4 cm body
+  box(TV_X + 1.8, y0 + 0.4, z0 + 0.6, TV_X + 1.85, y1 - 0.4, z0 + t.h - 0.4, M.screen, g); // glass, thin bezel
+  // two slim blade feet near the ends (≈22 % in from each side, as on Sony's product photo), 30 cm deep in total
+  for (const sg of [-1, 1]) { const fy = TV_Y + sg * t.w * 0.275;
+    box(TV_X - 13, fy - 1.2, LAKE_TOP, TV_X + 15, fy + 1.2, LAKE_TOP + 0.9, M.black, g);          // foot on the unit
+    box(TV_X - 2.2, fy - 1.2, LAKE_TOP + 0.9, TV_X + 1.4, fy + 1.2, z0 + 6, M.black, g); }       // blade into the panel
+  box(TV_X + 1.6, TV_Y - 8, z0 - 1.1, TV_X + 2.1, TV_Y + 8, z0, M.black, g);                       // small Sony bar under the screen
+  g.visible = k === 55; furn.add(g); tvG[k] = g;
+}
+M.tvScreen = new THREE.MeshStandardMaterial({color: 0x222222, emissive: 0xffffff, emissiveIntensity: 0.55, roughness: 0.12});
+let tvSize = 65;
+{ const tx = woodTex('tvscreen.jpg'); tx.wrapS = tx.wrapT = THREE.ClampToEdgeWrapping; for (const k in tvG) tvG[k].children[1].material = M.tvScreen; M.tvScreen.map = tx; M.tvScreen.emissiveMap = tx; M.tvScreen.needsUpdate = true; }
+// rug
+box(55, 60, 0, 255, 360, 1.2, M.rug, furn, false);
+// ottoman Aire 90 on L1
+// ottoman base plate: real Aire L1 mesh (data.json basePlate)
+{ const sh = new THREE.Shape(); const w = 0.89, r = 0.07, x0 = -w / 2, y0 = -w / 2;
+  sh.moveTo(x0 + r, y0); sh.lineTo(x0 + w - r, y0); sh.quadraticCurveTo(x0 + w, y0, x0 + w, y0 + r); sh.lineTo(x0 + w, y0 + w - r); sh.quadraticCurveTo(x0 + w, y0 + w, x0 + w - r, y0 + w); sh.lineTo(x0 + r, y0 + w); sh.quadraticCurveTo(x0, y0 + w, x0, y0 + w - r); sh.lineTo(x0, y0 + r); sh.quadraticCurveTo(x0, y0, x0 + r, y0);
+  const g = new THREE.ExtrudeGeometry(sh, {depth: 0.214, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 4, curveSegments: 10});
+  g.rotateX(-Math.PI / 2); smoothUV(g, 5, 5); const me = new THREE.Mesh(g, M.cream); me.position.set(1.5, 0.126 + 0.03, -2.55); add(me, true, true, furn); }
+obst.push([105, 210, 195, 300]);
+// sofa base plate (mesh comes from data.json)
+// sofa base plate: real Aire mesh (data.json sofaPlate)
+obst.push([230, 103, 328, 337]);
+// coffee table: variant
+const tAire = new THREE.Group(); furn.add(tAire);
+if (VARIANT === 'aire') { for (const bx of [box(105, 110, 29, 195, 200, 33, M.oak, tAire), box(120, 125, 1, 180, 185, 29, M.oak, tAire)]) bx.geometry = worldUV(bx.geometry, false); }
+const tableRects = {poly: [112, 109, 184, 181], aire: [105, 110, 195, 200]};
+// Polygon armchair removed in the architect's version: the olive tree takes that corner
+// IKEA NYMÅNE floor lamp with 3 spots, anthracite (H 160, base Ø25): one reading spot onto the sofa corner, one washing the ceiling, one onto the coffee table
+const nymG = new THREE.Group(), ariG = new THREE.Group(); furn.add(nymG, ariG);
+const P3 = (x, y, z) => new THREE.Vector3(x * S, z * S, -y * S);
+M.anth = mat('#2b2c2e', {roughness: 0.55, metalness: 0.3});
+M.lens = new THREE.MeshStandardMaterial({color: C('#e8e6e0'), emissive: C('#ffe4c0'), emissiveIntensity: 0, roughness: 0.3});
+lathe(268, 350, 0, [[0, 0], [12, 0], [12.5, 0.6], [12.3, 1.6], [11, 2.2], [0, 2.4]], M.anth, nymG, 48);
+rod([268, 350, 2.4], [268, 350, 160], 0.8, M.anth, nymG);
+const nymSpots = [];
+for (const [arm, aim] of [[[273, 350, 151], [292, 318, 48]], [[263, 350, 122], [215, 395, 259]], [[268, 345, 99], [165, 230, 33]]]) {
+  rod([268, 350, arm[2]], arm, 0.6, M.anth, nymG);
+  const g = new THREE.Group(); g.position.copy(P3(...arm)); g.lookAt(P3(...aim));
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(3.5 * S, 3.5 * S, 11 * S, 32), M.anth); body.rotation.x = Math.PI / 2; body.position.z = 1.5 * S; body.castShadow = true; g.add(body);
+  const lens = new THREE.Mesh(new THREE.CircleGeometry(2.6 * S, 24), M.lens); lens.position.z = 7.05 * S; g.add(lens);
+  nymG.add(g);
+  const L = new THREE.SpotLight(C('#ffd6a0'), 0, 6, Math.PI / 7, 0.55, 2); L.position.copy(P3(...arm)); L.target.position.copy(P3(...aim)); scene.add(L, L.target); nymSpots.push(L);
+}
+obst.push([255, 337, 281, 363]);
+// Grupa Arigato floor lamp, black (base Ø250 mm, base rod 1100 mm, single arm 420 mm through a pivot collar, shade Ø228 mm, E27)
+// as on Grupa's photos: flat round base, slim rod, collar near the top with the arm passing through it (short tail behind),
+// shade = small cylindrical neck on a flat wide hat, white inside with a black bulb cup in the middle
+{ const bx = 270, by = 349, dx = 0.41, dy = -0.91, ang = 52 * Math.PI / 180, ca = Math.cos(ang), sa = Math.sin(ang);
+  M.ariBlack = new THREE.MeshStandardMaterial({color: C('#1a1a1a'), roughness: 0.62, metalness: 0.15, side: THREE.DoubleSide});
+  M.ariIn = new THREE.MeshStandardMaterial({color: C('#f2f0ea'), roughness: 0.55, side: THREE.DoubleSide});
+  lathe(bx, by, 0, [[0, 0], [12.3, 0], [12.5, 0.3], [12.5, 1.5], [12.2, 1.8], [0, 1.8]], M.ariBlack, ariG, 64);       // base Ø25
+  rod([bx, by, 1.8], [bx, by, 111.8], 0.8, M.ariBlack, ariG);                                                            // rod 110 cm
+  const cz = 103;                                                                                                        // pivot collar
+  { const k = new THREE.Mesh(new THREE.CylinderGeometry(1.7 * S, 1.7 * S, 4.2 * S, 24), M.ariBlack); k.position.copy(P3(bx, by, cz)); k.rotation.order = 'YXZ'; k.rotation.y = Math.atan2(dy, dx); k.rotation.x = Math.PI / 2; k.castShadow = true; ariG.add(k); }
+  const ox = bx - dy * 1.9, oy = by + dx * 1.9;                                                                          // arm runs beside the rod, through the collar
+  const tail = [ox - dx * 4.5 * ca, oy - dy * 4.5 * ca, cz - 4.5 * sa], end = [ox + dx * 37.5 * ca, oy + dy * 37.5 * ca, cz + 37.5 * sa];
+  rod(tail, end, 0.6, M.ariBlack, ariG);                                                                                  // 42 cm arm
+  const sx = end[0] + dx * 4.4, sy = end[1] + dy * 4.4, top = end[2] + 3;                                                // shade hangs from a hinge on its neck
+  rod(end, [sx - dx * 3.6, sy - dy * 3.6, end[2]], 0.5, M.ariBlack, ariG);
+  // shade per the showroom photo: tapered neck, flat hat with a short vertical rim, white light ring underneath, faceted silver diffuser in the middle
+  lathe(sx, sy, top - 9, [[0, 9], [2.9, 9], [3.1, 8.8], [4.2, 0]], M.ariBlack, ariG, 40);                                 // tapered neck
+  const hat = [[4.2, 0], [9.4, -0.7], [10.7, -1.4], [11.3, -2.4], [11.4, -3.4], [11.4, -5.2]];
+  lathe(sx, sy, top - 9, hat, M.ariBlack, ariG, 72);                                                                       // flat hat Ø22.8 with rim
+  M.ariIn.emissive = C('#fff2dc'); M.ariIn.emissiveIntensity = 0;
+  lathe(sx, sy, top - 9.12, hat.map(p => [p[0] * 0.98, p[1]]), M.ariIn, ariG, 72);                                        // white inside
+  { const ring = new THREE.Mesh(new THREE.RingGeometry(5.6 * S, 11.2 * S, 72), M.ariIn); ring.rotation.x = Math.PI / 2; ring.position.copy(P3(sx, sy, top - 9 - 5.0)); ariG.add(ring); }
+  lathe(sx, sy, top - 9, [[0, -7.2], [4.4, -7.2], [5.6, -5.6], [5.6, -3.4], [4.4, -2.2], [0, -2.2]], new THREE.MeshStandardMaterial({color: C('#b9b9b6'), roughness: 0.35, metalness: 0.7, flatShading: true}), ariG, 10); // faceted diffuser
+  window.__ariShade = [sx, sy, top - 9 - 4];
+}
+const ari = new THREE.SpotLight(C('#ffcf94'), 0, 6, Math.PI / 3, 0.65, 2); ari.position.copy(P3(...window.__ariShade)); ari.target.position.copy(P3(window.__ariShade[0], window.__ariShade[1], 0)); scene.add(ari, ari.target);
+let floorLamp = 'arigato';
+function syncFloorLamp() { nymG.visible = floorLamp === 'nymane'; ariG.visible = floorLamp === 'arigato'; const b = document.getElementById('bFloor'); if (b) b.textContent = 'Podna: ' + (floorLamp === 'nymane' ? 'Nymåne' : 'Arigato'); setLight(); }
+
+// dining: Silhouette + Oleandro
+// Silhouette table: real Calligaris geometry (data.json silTop / silFrame)
+function chair(cx, cy, ang) {
+  const g = new THREE.Group(); furn.add(g);
+  lathe(cx, cy, 42, [[0, 0], [21, 0], [23.5, 2.5], [23.5, 6], [21, 8], [0, 8]], M.hemp, g, 40);
+  prism(arc(0, 0, 26, 115, 245, 20).concat(arc(0, 0, 20, 245, 115, 20)).map(p => rotp([cx + p[0], cy + p[1]], cx, cy, ang)), 58, 80, M.hemp, g);
+  prism(arc(0, 0, 27.6, 120, 240, 20).concat(arc(0, 0, 26, 240, 120, 20)).map(p => rotp([cx + p[0], cy + p[1]], cx, cy, ang)), 66, 68, M.bronze, g);
+  [[-16, -16], [16, -16], [-16, 16], [16, 16]].forEach(l => { const p = rotp([cx + l[0], cy + l[1]], cx, cy, ang); rod([p[0], p[1], 0.5], [p[0], p[1], 42], 0.9, M.bronze, g); });
+}
+const chairSpots = [[361.5, 440, 0], [361.5, 505, 0], [478.5, 440, 180], [478.5, 505, 180], [420, 383.5, 90]]; // Oleandro, real model from data.json
+obst.push([336, 358, 504, 560]);
+const ondaLights = [], ondaShades = [];
+// Grupa Onda shade colours: deep tone on top fading to opal white at the base
+const ONDA = [{name: 'smeđa', hi: '#5b311c'}, {name: 'terakota', hi: '#7a2c15'}, {name: 'dimna crna', hi: '#1a1918'}];
+let ondaIx = 2;
+function paintOnda() {
+  const lo = new THREE.Color('#f3eee7'), hi = new THREE.Color(ONDA[ondaIx].hi), c = new THREE.Color();
+  for (const sh of ondaShades) { const pa = sh.geometry.attributes.position, col = new Float32Array(pa.count * 3);
+    for (let i = 0; i < pa.count; i++) { const t = Math.min(1, Math.max(0, (pa.getY(i) / S - 1.6) / 4.2)); c.copy(lo).lerp(hi, Math.pow(t, 0.55)).convertSRGBToLinear(); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+    sh.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
+  const b = document.getElementById('bOnda'); if (b) b.textContent = 'Onda: ' + ONDA[ondaIx].name;
+}
+[[420, 445], [420, 515]].forEach(p => {
+  // Grupa Onda (Brown): hand-blown opal glass bulb, Ø17.4, deep brown on top fading to white at the base, glossy black top Ø7
+  const sh = lathe(p[0], p[1], 145, [[0, 0], [4, 0.3], [7, 1], [8.4, 1.8], [8.7, 2.6], [8.4, 3.6], [7.4, 4.8], [6, 6], [4.6, 7.2], [3.8, 8], [3.5, 8.5]], M.onda, furn, 40);
+  ondaShades.push(sh);
+  cyl(p[0], p[1], 153.4, 161.4, 3.5, M.gloss, furn, 32);
+  rod([p[0], p[1], 161.4], [p[0], p[1], 259], 0.25, M.black, furn);
+  const L = new THREE.PointLight(C('#ffc98a'), 0, 4, 2); L.position.set(p[0] * S, 1.43, -p[1] * S); scene.add(L); ondaLights.push(L);
+});
+// Lodes Tidal, champagne. Spec sheets: Tidal 45 = Ø45 at the ceiling, inner opening Ø31.8; Tidal 60 = Ø60, inner Ø44.7; both 6.1 cm high.
+// The inner opening is off-centre (the band is wider on one side), the outer band tapers inward towards the bottom, LED ring on the inner lip.
+M.tidalLed = new THREE.MeshStandardMaterial({color: C('#f6f4ef'), emissive: C('#fff0d8'), emissiveIntensity: 0.3, roughness: 0.4, side: THREE.DoubleSide});
+M.tidalBand = new THREE.MeshStandardMaterial({color: C('#d3c9b8'), roughness: 0.38, metalness: 0.2, side: THREE.DoubleSide});
+const TIDAL = {45: {Rt: 22.5, Rb: 19.9, ri: 15.9, dx: 2.2}, 60: {Rt: 30, Rb: 27.3, ri: 22.35, dx: 3.3}}, tidalG = {};
+for (const k of [45, 60]) {
+  const t = TIDAL[k], cx = 150, cy = 215, z1 = 259, z0 = z1 - 6.1, N = 128, rings = [];
+  const P = (x, y, z) => [x * S, z * S, -y * S];
+  for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a), ix = cx + t.dx + t.ri * c, iy = cy + t.ri * sn, lx = cx + t.dx * 0.9 + (t.ri + 1.4) * c, ly = cy + (t.ri + 1.4) * sn;
+    rings.push([P(ix, iy, z1), P(ix, iy, z0), P(lx, ly, z0), P(cx + t.Rb * c, cy + t.Rb * sn, z0), P(cx + t.Rt * c, cy + t.Rt * sn, z1 - 0.8), P(cx + (t.Rt + 0.1) * c, cy + (t.Rt + 0.1) * sn, z1)]); }
+  const mk = (from, to) => { const pos = [], idx = []; for (let i = 0; i <= N; i++) for (let j = from; j <= to; j++) pos.push(...rings[i][j]); const w = to - from + 1;
+    for (let i = 0; i < N; i++) for (let j = 0; j < w - 1; j++) { const p = i * w + j; idx.push(p, p + w, p + 1, p + 1, p + w, p + w + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+  const grp = new THREE.Group();
+  grp.add(new THREE.Mesh(mk(0, 1), M.tidalBand));           // inner wall
+  grp.add(new THREE.Mesh(mk(1, 2), M.tidalLed));            // LED ring on the inner lip
+  grp.add(new THREE.Mesh(mk(2, 5), M.tidalBand));           // bottom annulus + tapered outer band + flange
+  furn.add(grp); tidalG[k] = grp;
+}
+let tidalSize = 60;
+function syncTidal() { for (const k in tidalG) tidalG[k].visible = +k === tidalSize; const b = document.getElementById('bTidal'); if (b) b.textContent = 'Tidal: ' + tidalSize; }
+// kitchen concept
+[[669, 500, 10, 791, 560, 88, 'kitchen'], [731, 315, 10, 791, 500, 88, 'kitchen'], [669, 503, 0, 791, 560, 10, 'black'], [734, 315, 0, 791, 500, 10, 'black'],
+ [667, 498, 88, 791, 560, 92, 'worktop'], [729, 315, 88, 791, 498, 92, 'worktop'], [609, 500, 0, 669, 560, 225, 'kitchen'],
+ [614, 499.4, 95, 664, 500, 150, 'screen'], [614, 499.4, 155, 664, 500, 190, 'screen'], [712, 525, 150, 791, 560, 225, 'walnut'], [745, 380, 92, 785, 440, 92.4, 'screen']]
+  .forEach(k => box(k[0], k[1], k[2], k[3], k[4], k[5], M[k[6]], furn));
+obst.push([609, 498, 791, 560], [729, 315, 791, 498]);
+
+// ---------- curtains: white sheer, ceiling track, over every window ----------
+const curtains = new THREE.Group(); scene.add(curtains);
+const curtMat = new THREE.MeshStandardMaterial({color: C('#f8f6f1'), roughness: 0.95, side: THREE.DoubleSide, transparent: true, opacity: 0.86});
+linenN.repeat.set(36, 18); curtMat.normalMap = linenN; curtMat.normalScale = new THREE.Vector2(0.35, 0.35);
+function curtain(alongY, a, b, fixed, z0, z1) {
+  const w = (b - a) * S, h = (z1 - z0) * S, g = new THREE.PlaneGeometry(w, h, Math.round((b - a) * 0.6), 1), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin((p.getX(i) + w / 2) / 0.07 * Math.PI) * 0.03);
+  g.computeVertexNormals();
+  const c = new THREE.Mesh(g, curtMat); c.receiveShadow = true;
+  if (alongY) { c.rotation.y = Math.PI / 2; c.position.set(fixed * S, (z0 + z1) / 2 * S, -(a + b) / 2 * S); box(fixed - 1.5, a - 4, 252, fixed + 1.5, b + 4, 255, M.frame, curtains, false); }
+  else { c.position.set((a + b) / 2 * S, (z0 + z1) / 2 * S, -fixed * S); box(a - 4, fixed - 1.5, 252, b + 4, fixed + 1.5, 255, M.frame, curtains, false); }
+  curtains.add(c);
+}
+curtain(false, 112, 610, 11, 1.5, 251);      // balcony glazing (south)
+curtain(false, 232, 358, 549, 1.5, 251);     // dining balcony door 1 (north)
+curtain(false, 483, 609, 549, 1.5, 251);     // dining balcony door 2 (north)
+curtain(true, 88, 192, 9, 54, 251);          // TV window (west), down to the top of the Lake
+
+// ---------- lights ----------
+function envFrom(winCol, topCol, wallCol) {
+  const es = new THREE.Scene(), bm = c => new THREE.MeshBasicMaterial({color: c, side: THREE.DoubleSide});
+  const room = new THREE.Mesh(new THREE.BoxGeometry(10, 3, 10), new THREE.MeshBasicMaterial({color: wallCol, side: THREE.BackSide})); room.position.y = 1.5; es.add(room);
+  const flo = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), bm(new THREE.Color(0.35, 0.24, 0.14))); flo.rotation.x = -Math.PI / 2; flo.position.y = 0.01; es.add(flo);
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(6, 2.3), bm(winCol)); win.position.set(0, 1.25, 4.98); es.add(win);
+  const win2 = new THREE.Mesh(new THREE.PlaneGeometry(2, 1.4), bm(winCol)); win2.position.set(-4.98, 1.5, 0); win2.rotation.y = Math.PI / 2; es.add(win2);
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), bm(topCol)); top.position.y = 2.98; top.rotation.x = Math.PI / 2; es.add(top);
+  const pm = new THREE.PMREMGenerator(renderer), t = pm.fromScene(es, 0.04).texture; pm.dispose(); return t;
+}
+const envDay = envFrom(new THREE.Color(4.2, 4.4, 4.8), new THREE.Color(0.9, 0.88, 0.85), new THREE.Color(0.55, 0.53, 0.5));
+const envNight = envFrom(new THREE.Color(0.03, 0.04, 0.07), new THREE.Color(1.1, 0.8, 0.5), new THREE.Color(0.12, 0.1, 0.08));
+const hemi = new THREE.HemisphereLight(C('#ffffff'), C('#b89470'), 0.55); scene.add(hemi);
+const amb = new THREE.AmbientLight(C('#ffffff'), 0.18); scene.add(amb);
+const sun = new THREE.DirectionalLight(C('#fff3e2'), 2.2);
+sun.position.set(-2, 5.5, 7); sun.target.position.set(3.5, 0, -2.6); scene.add(sun, sun.target);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+Object.assign(sun.shadow.camera, {left: -5.5, right: 5.5, top: 5.5, bottom: -5.5, near: 0.5, far: 25}); sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 3;
+const tidal = new THREE.PointLight(C('#ffd9a8'), 0.35, 9, 2); tidal.position.set(1.5, 2.42, -2.15); scene.add(tidal);
+
+const fill = new THREE.PointLight(C('#ffffff'), 0.25, 12, 2); fill.position.set(4.2, 2.3, -2.6); scene.add(fill);
+
+let evening = false;
+const lampOn = {tidal: false, onda: false, podna: false, ok: false};
+let tidalDim = 1;   // dimmer level for the Tidal, 5-100 %
+function setLight() {
+  sun.visible = !evening; scene.background = C(evening ? '#1d2733' : '#cfe0ea'); scene.environment = evening ? envNight : envDay;
+  hemi.intensity = evening ? 0.04 : 0.22; amb.intensity = evening ? 0.02 : 0.05; fill.intensity = evening ? 0.03 : 0.12;
+  // each lamp switches on its own (Svjetla panel); "Večer"/"Dan" only change the daylight and act as a preset (all on / all off)
+  const on = lampOn, warm = evening ? 1 : 0.55;                       // by day a lit lamp reads weaker against the daylight
+  const tl = Math.pow(tidalDim, 1.8);   // slider is perceived brightness, light output follows a perceptual curve
+  tidal.intensity = on.tidal ? 1.4 * warm * tl : (evening ? 0 : 0.35); M.tidalLed.emissiveIntensity = on.tidal ? 0.3 + 1.9 * tl : 0.3;
+  document.getElementById('dimVal').textContent = Math.round(tidalDim * 100) + '%'; document.getElementById('tidalDim').value = Math.round(tidalDim * 100);
+  ondaLights.forEach(l => l.intensity = on.onda ? 0.9 * warm : 0); M.onda.emissiveIntensity = on.onda ? 0.35 : 0;
+  const ar = on.podna && floorLamp === 'arigato', ny = on.podna && floorLamp === 'nymane';
+  ari.intensity = ar ? 2.2 * warm : 0; M.ariIn.emissiveIntensity = ar ? 1.4 : 0;
+  nymSpots.forEach(l => l.intensity = ny ? 1.6 * warm : 0); M.lens.emissiveIntensity = ny ? 2.2 : 0;
+  if (okLight) { okLight.intensity = on.ok ? 1.8 * warm : 0; M.okShade.emissiveIntensity = on.ok ? 2.4 : 0.12; }
+  document.querySelectorAll('#lampRow button[data-lamp]').forEach(b => { const k = b.dataset.lamp; if (k in on) b.classList.toggle('on', on[k]); });
+  // at night the room's bounce light (environment map) comes from the lamps, so it follows which lamps are on and how far the Tidal is dimmed
+  const bounce = evening ? 0.08 + 0.55 * (on.tidal ? tl : 0) + 0.12 * on.onda + 0.12 * on.podna + 0.2 * on.ok : 1;
+  scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { if ('envMapIntensity' in m) m.envMapIntensity = Math.min(1, bounce); }); });
+  M.glow.emissiveIntensity = evening ? 1.6 : 0.4; M.ceil.emissiveIntensity = evening ? 0.03 : 0.3;
+  M.grass.color = C(evening ? '#2a3326' : '#7d9a63'); renderer.toneMappingExposure = evening ? 1.25 : 1.0;
+  document.getElementById('bLight').textContent = evening ? 'Dan' : 'Večer';
+}
+
+// ---------- contact shadows under furniture (ambient-occlusion look) ----------
+ao(232, 106, 326, 334, 1.35, 0.6);           // sofa (on the rug)
+ao(108, 213, 192, 297, 1.35, 0.45);          // ottoman
+ao(4, 108, 52, 327, 0.15, 0.5);              // Lake
+ao(380, 405, 460, 555, 0.15, 0.4);           // dining table
+for (const c of chairSpots) ao(c[0] - 24, c[1] - 24, c[0] + 24, c[1] + 24, 0.18, 0.35);
+ao(258, 337, 282, 361, 0.2, 0.35);           // floor lamp base
+ao(14, 14, 46, 46, 0.2, 0.3);                // Økensand
+// ---------- styling (architect's additions) ----------
+var okLight = null;
+{ // IKEA ØKENSAND floor lamp (H 154, shade Ø35 at the base, legs Ø48) in the corner between the TV window and the balcony glazing
+  const px = 30, py = 30, H0 = 26, H1 = 154, rb = 17.5, rt = 10.5, NP = 72, SEG = NP * 2, VS = 30;
+  const pos = [], uv = [], idx = [];
+  for (let j = 0; j <= VS; j++) { const t = j / VS, h = H0 + (H1 - H0) * t, r = rb + (rt - rb) * t;
+    for (let i = 0; i <= SEG; i++) { const a = i / SEG * Math.PI * 2, rr = r * (1 + (i % 2 ? 0.055 : -0.055));
+      pos.push((px + rr * Math.cos(a)) * S, h * S, -(py + rr * Math.sin(a)) * S); uv.push(i / SEG, t); } }
+  for (let j = 0; j < VS; j++) for (let i = 0; i < SEG; i++) { const k = j * (SEG + 1) + i; idx.push(k, k + 1, k + SEG + 1, k + 1, k + SEG + 2, k + SEG + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  // glow map: two soft hot spots from the bulbs and slightly darker pleat valleys, as in IKEA's evening photos
+  const gc = document.createElement('canvas'); gc.width = 1024; gc.height = 256; const x = gc.getContext('2d');
+  const grd = x.createLinearGradient(0, 0, 0, 256); grd.addColorStop(0, '#6a5a48'); grd.addColorStop(0.25, '#e9dcc8'); grd.addColorStop(0.45, '#fff6e6'); grd.addColorStop(0.7, '#f1e4cf'); grd.addColorStop(1, '#bba68a');
+  x.fillStyle = grd; x.fillRect(0, 0, 1024, 256);
+  for (let i = 0; i < NP; i++) { x.fillStyle = 'rgba(0,0,0,0.22)'; x.fillRect(i * 1024 / NP, 0, 1024 / NP / 2, 256); }
+  const gt = new THREE.CanvasTexture(gc); gt.encoding = THREE.sRGBEncoding;
+  M.okShade = new THREE.MeshStandardMaterial({color: C('#f3f1ec'), roughness: 0.92, side: THREE.DoubleSide, emissive: C('#ffd7a3'), emissiveMap: gt, emissiveIntensity: 0});
+  const shade = new THREE.Mesh(g, M.okShade); shade.castShadow = true; shade.receiveShadow = true; furn.add(shade);
+  const rim = mat('#f3f1ec', {roughness: 0.8});
+  for (const [h, r] of [[H0, rb], [H1, rt]]) { const tr = new THREE.Mesh(new THREE.TorusGeometry(r * S, 0.35 * S, 6, 64), rim); tr.rotation.x = Math.PI / 2; tr.position.set(px * S, h * S, -py * S); furn.add(tr); }
+  const beech = mat('#d9c4a6', {roughness: 0.7});
+  for (const deg of [90, 210, 330]) { const a = deg * Math.PI / 180;
+    rod([px + 9 * Math.cos(a), py + 9 * Math.sin(a), H0 + 8], [px + 24 * Math.cos(a), py + 24 * Math.sin(a), 0], 1.3, beech, furn); }
+  okLight = new THREE.PointLight(C('#ffc98f'), 0, 4.5, 2); okLight.position.set(px * S, 1.0, -py * S); scene.add(okLight);
+  obst.push([px - 24, py - 24, px + 24, py + 24]);
+}
+{ // left end of the Lake: a stack of art books and a tall matt vase with dry branches
+  const z = 51.8; [['#d9d3c6', 2.6, 30, 24], ['#3f4b47', 2.2, 28, 22], ['#b48f6a', 3.0, 26, 20]].reduce((zz, b, i) => { box(28 - b[3] / 2 + i, 128 - b[2] / 2, zz, 28 + b[3] / 2 + i, 128 + b[2] / 2, zz + b[1], mat(b[0], {roughness: 0.8}), furn); return zz + b[1]; }, z);
+  lathe(27, 161, z, [[0, 0], [5, 0], [6.5, 3], [7.2, 12], [6, 22], [3.2, 29], [3.6, 31], [3, 31], [2.6, 29], [0, 28]], M.pot, furn, 32);
+  const br = mat('#7a6650', {roughness: 1}); [[-6, 3, 72], [5, -4, 80], [1, 7, 66], [-2, -6, 85]].forEach(b => rod([27, 161, z + 26], [27 + b[0], 161 + b[1], z + b[2]], 0.25, br, furn));
+}
+{ // coffee table: a book and a small black stoneware bowl
+  box(128, 128, 32, 152, 148, 34.6, M.paper, furn); box(129, 129, 34.6, 151, 147, 35.4, mat('#a84a32', {roughness: 0.8}), furn);
+  lathe(165, 158, 32, [[0, 0], [3, 0], [6, 1.5], [7, 5], [6.6, 5], [5.6, 2], [0, 1.2]], M.gloss, furn, 32);
+}
+{ // dining table centrepiece: low wide hand-thrown bowl
+  lathe(420, 480, 76.8, [[0, 0], [7, 0], [13, 2.5], [16, 8], [15.4, 8], [12.4, 3.2], [0, 1.4]], M.potT, furn, 48);
+}
+
+// ---------- sofa meshes from data.json ----------
+function geomLocal(d) {
+  const p = new Float32Array(Uint8Array.from(atob(d.p), c => c.charCodeAt(0)).buffer);
+  const ix = new Uint16Array(Uint8Array.from(atob(d.i), c => c.charCodeAt(0)).buffer);
+  const pos = new Float32Array(p.length);
+  for (let i = 0; i < p.length; i += 3) { pos[i] = p[i] * S; pos[i + 1] = p[i + 2] * S; pos[i + 2] = -p[i + 1] * S; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(ix, 1)); g.computeVertexNormals();
+  return g;
+}
+function meshFrom(d, m, parent, uvMode) {
+  const p = new Float32Array(Uint8Array.from(atob(d.p), c => c.charCodeAt(0)).buffer);
+  const ix = new Uint16Array(Uint8Array.from(atob(d.i), c => c.charCodeAt(0)).buffer);
+  const pos = new Float32Array(p.length);
+  for (let i = 0; i < p.length; i += 3) { pos[i] = p[i] * S; pos[i + 1] = p[i + 2] * S; pos[i + 2] = -p[i + 1] * S; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(ix, 1)); g.computeVertexNormals();
+  return add(new THREE.Mesh(uvMode ? worldUV(g, uvMode === 'v') : g, m), true, true, parent);
+}
+fetch('data.json').then(r => r.json()).then(d => {
+  { const m = meshFrom(d.sofa, M.cream, furn); smoothUV(m.geometry, 5, 5); } meshFrom(d.sofaLegs, M.oak, furn, 'v'); meshFrom(d.baseLegs, M.oak, furn, 'v'); meshFrom(d.sofaPlate, M.beige, furn); meshFrom(d.basePlate, M.beige, furn); meshFrom(d.sofaGlide, M.black, furn);
+  { const m = meshFrom(d.lakeWood, M.smoke, furn); smoothUV(m.geometry, 40, 80); } { const m = meshFrom(d.lakeTop, M.darkCer, furn); m.geometry = worldUV(m.geometry, false, 100, 62.5); } meshFrom(d.lakeLegs, M.black, furn); meshFrom(d.lakeGlide, M.black, furn);
+  { const m = meshFrom(d.silTop, M.darkCer, furn); m.geometry = worldUV(m.geometry, false, 100, 62.5); } meshFrom(d.silFrame, M.bronze, furn);
+  
+  { const parts = [[smoothUV(geomLocal(d.oleBack), 4, 4), M.hemp], [smoothUV(geomLocal(d.oleSeat), 4, 4), M.hemp], [geomLocal(d.oleFrame), M.bronze], [geomLocal(d.oleGlide), M.bronze]];
+    chairSpots.forEach(c => { const g = new THREE.Group(); parts.forEach(([geo, m]) => add(new THREE.Mesh(geo, m), true, true, g)); g.position.set(c[0] * S, 0, -c[1] * S); g.rotation.y = (c[2] + 90) * Math.PI / 180; furn.add(g); }); }
+  if (VARIANT === 'polygon') { meshFrom(d.polyTop, M.oak, furn, 'h'); meshFrom(d.polyWire, M.black, furn); }
+  d.walls.forEach(p => { prism(p, 0, H, M.wall); wallPolys.push(p); });
+  document.getElementById('load').remove();
+}).catch(() => { document.getElementById('load').textContent = 'Kauč se nije učitao, osvježi stranicu.'; });
+
+// ---------- player ----------
+const st = {x: 700, y: 85, yaw: 168, pitch: -4, eye: 160, sit: false};
+const views = [
+  ['Ulaz', 700, 85, 168, -4, false], ['Kauč i stolić', 420, 95, 160, -24, false], ['Sofa', 290, 245, 180, -6, true], ['TV zid', 40, 215, 12, -6, false],
+  ['Blagovaonica', 300, 330, 42, -10, false], ['Kuhinja', 700, 430, 196, -8, false]
+];
+document.getElementById('views').innerHTML = views.map((v, i) => `<button data-v="${i}">${v[0]}</button>`).join('');
+document.getElementById('views').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const v = views[+b.dataset.v];
+  Object.assign(st, {x: v[1], y: v[2], yaw: v[3], pitch: v[4], sit: v[5]}); syncSit();
+});
+function syncSit() { st.eye = st.sit ? 109 : 160; document.getElementById('bSit').textContent = st.sit ? 'Ustani' : 'Sjedni'; document.getElementById('bSit').classList.toggle('on', st.sit); }
+document.getElementById('bSit').onclick = () => { st.sit = !st.sit; syncSit(); };
+document.getElementById('bLight').onclick = () => { evening = !evening; for (const k in lampOn) lampOn[k] = evening; setLight(); };
+function openPanel(which) {   // only one panel open at a time, so the screen stays clear on a phone
+  for (const [id, btn, label] of [['lampRow', 'bLamps', 'Svjetla'], ['optRow', 'bOpts', 'Opcije']]) {
+    const r = document.getElementById(id), open = id === which && r.style.display === 'none';
+    r.style.display = open ? 'flex' : 'none'; document.getElementById(btn).textContent = label + (open ? ' ▴' : ' ▾'); document.getElementById(btn).classList.toggle('on', open); }
+}
+document.getElementById('bLamps').onclick = () => openPanel('lampRow');
+document.getElementById('bOpts').onclick = () => openPanel('optRow');
+renderer.domElement.addEventListener('pointerdown', () => openPanel(null));
+document.getElementById('joy').addEventListener('pointerdown', () => openPanel(null));
+setTimeout(() => { const h = document.getElementById('hint'); if (h && innerWidth < 700) h.style.display = 'none'; }, 7000);
+document.getElementById('tidalDim').oninput = e => { tidalDim = e.target.value / 100; lampOn.tidal = true; setLight(); };
+document.querySelectorAll('#lampRow button[data-lamp]').forEach(b => b.onclick = () => { const k = b.dataset.lamp;
+  if (k === 'all' || k === 'none') for (const q in lampOn) lampOn[q] = k === 'all'; else lampOn[k] = !lampOn[k]; setLight(); });
+let wood = 'oak';
+function syncWood() { const w = WOOD[wood]; M.oak.map = w.map; M.oak.roughness = w.r; M.oak.needsUpdate = true; document.getElementById('bWood').textContent = 'Drvo: ' + w.name; }
+document.getElementById('bWood').onclick = () => { wood = wood === 'oak' ? 'walnut' : 'oak'; syncWood(); };
+function syncTv() { for (const k in tvG) tvG[k].visible = +k === tvSize; document.getElementById('bTv').textContent = 'TV: ' + TVS[tvSize].label; }
+document.getElementById('bInfo').onclick = () => { const p = document.getElementById('info'); p.style.display = p.style.display === 'none' ? 'block' : 'none'; };
+document.getElementById('bTidal').onclick = () => { tidalSize = tidalSize === 60 ? 45 : 60; syncTidal(); };
+document.getElementById('bFloor').onclick = () => { floorLamp = floorLamp === 'arigato' ? 'nymane' : 'arigato'; syncFloorLamp(); };
+document.getElementById('bTv').onclick = () => { tvSize = tvSize === 55 ? 65 : 55; syncTv(); };
+document.getElementById('bOnda').onclick = () => { ondaIx = (ondaIx + 1) % ONDA.length; paintOnda(); };
+function syncCurt() { document.getElementById('bCurt').classList.toggle('on', curtains.visible); }
+document.getElementById('bCurt').onclick = () => { curtains.visible = !curtains.visible; syncCurt(); };
+
+const R = 18;
+function segDist(px, py, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(px - ax - t * dx, py - ay - t * dy); }
+function inPoly(x, y, p) { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { if (((p[i][1] > y) !== (p[j][1] > y)) && (x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0])) c = !c; } return c; }
+function blocked(x, y) {
+  if (x < -5 || x > 800 || y < -5 || y > 565) return true;
+  const rects = obst.concat([VARIANT === 'aire' ? tableRects.aire : tableRects.poly]);
+  for (const r of rects) if (x > r[0] - R && x < r[2] + R && y > r[1] - R && y < r[3] + R) return true;
+  for (const p of wallPolys) { if (inPoly(x, y, p)) return true; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; if (segDist(x, y, a[0], a[1], b[0], b[1]) < R) return true; } }
+  return false;
+}
+function tryMove(dx, dy) {
+  if (blocked(st.x, st.y)) { st.x += dx; st.y += dy; return; }
+  if (!blocked(st.x + dx, st.y + dy)) { st.x += dx; st.y += dy; }
+  else if (!blocked(st.x + dx, st.y)) st.x += dx;
+  else if (!blocked(st.x, st.y + dy)) st.y += dy;
+}
+
+// joystick
+const joy = document.getElementById('joy'), knob = document.getElementById('knob');
+let jx = 0, jy = 0, jid = null;
+function toPage(dx, dy) { return document.documentElement.classList.contains('rot') ? [dy, -dx] : [dx, dy]; }
+function joyMove(e) { const r = joy.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let [dx, dy] = toPage(e.clientX - cx, e.clientY - cy); const d = Math.hypot(dx, dy), m = 46; if (d > m) { dx *= m / d; dy *= m / d; } knob.style.transform = `translate(${dx}px,${dy}px)`; jx = dx / m; jy = -dy / m; }
+joy.addEventListener('pointerdown', e => { jid = e.pointerId; joy.setPointerCapture(jid); joyMove(e); e.preventDefault(); });
+joy.addEventListener('pointermove', e => { if (e.pointerId === jid) joyMove(e); });
+const joyEnd = e => { if (e.pointerId !== jid) return; jid = null; jx = jy = 0; knob.style.transform = ''; };
+joy.addEventListener('pointerup', joyEnd); joy.addEventListener('pointercancel', joyEnd);
+// look by dragging
+let lid = null, lx = 0, ly = 0;
+renderer.domElement.addEventListener('pointerdown', e => { lid = e.pointerId; lx = e.clientX; ly = e.clientY; renderer.domElement.setPointerCapture(lid); });
+renderer.domElement.addEventListener('pointermove', e => { if (e.pointerId !== lid) return; const [ddx, ddy] = toPage(e.clientX - lx, e.clientY - ly); st.yaw -= ddx * 0.25; st.pitch = Math.max(-70, Math.min(60, st.pitch - ddy * 0.2)); lx = e.clientX; ly = e.clientY; });
+const lookEnd = e => { if (e.pointerId === lid) lid = null; };
+renderer.domElement.addEventListener('pointerup', lookEnd); renderer.domElement.addEventListener('pointercancel', lookEnd);
+// keys
+const keys = {};
+addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+function layoutApp() { const a = document.getElementById('app'), r = document.documentElement.classList.contains('rot');
+  if (r) { a.style.width = innerHeight + 'px'; a.style.height = innerWidth + 'px'; a.style.transform = `translateX(${innerWidth}px) rotate(90deg)`; } else { a.style.width = a.style.height = a.style.transform = ''; } }
+function resize() { layoutApp(); const rot = document.documentElement.classList.contains('rot'), w = rot ? innerHeight : innerWidth, h = rot ? innerWidth : innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 80 : 68; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+if (navigator.standalone || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) document.getElementById('bFull').style.display = 'none';
+// "Horizontalno": real fullscreen + landscape lock where the browser allows it (Android), otherwise the page itself is turned sideways
+document.getElementById('bFull').onclick = async () => {
+  const de = document.documentElement, b = document.getElementById('bFull');
+  if (de.classList.contains('rot') || document.fullscreenElement) {
+    de.classList.remove('rot'); try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (e) {} b.classList.remove('on'); b.textContent = '⤢ Horizontalno'; resize(); return; }
+  let locked = false;
+  try { if (de.requestFullscreen) { await de.requestFullscreen({navigationUI: 'hide'}); if (screen.orientation && screen.orientation.lock) { await screen.orientation.lock('landscape'); locked = true; } } } catch (e) {}
+  if (!locked && innerHeight > innerWidth) de.classList.add('rot');
+  b.classList.add('on'); b.textContent = '✕ Uspravno'; resize();
+};
+
+const KEY = 'stan-setnja-v1';
+const snap = () => ({x: st.x, y: st.y, yaw: st.yaw, pitch: st.pitch, sit: st.sit, evening, curt: curtains.visible, wood, tv: tvSize, onda: ondaIx, tidal: tidalSize, floor: floorLamp, lamps: {...lampOn}, dim: tidalDim});
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(snap())); } catch (e) {} };
+setInterval(save, 3000); addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+const boot = d => {
+  if (d && typeof d.x === 'number') { Object.assign(st, {x: d.x, y: d.y, yaw: d.yaw, pitch: d.pitch, sit: !!d.sit}); evening = !!d.evening; if (d.curt === false) curtains.visible = false; if (d.wood) wood = d.wood; if (d.tv === 55 || d.tv === 65) tvSize = d.tv; if (d.onda >= 0 && d.onda < ONDA.length) ondaIx = d.onda; if (d.tidal === 45 || d.tidal === 60) tidalSize = d.tidal; if (d.floor === 'arigato' || d.floor === 'nymane') floorLamp = d.floor; if (d.dim > 0) tidalDim = d.dim; if (d.lamps) { for (const k in lampOn) lampOn[k] = !!d.lamps[k]; } else for (const k in lampOn) lampOn[k] = evening; }
+  syncSit(); setLight(); syncCurt(); syncWood(); syncTv(); paintOnda(); syncTidal(); syncFloorLamp();
+};
+let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+boot(saved);
+
+let last = performance.now();
+function frame(t) {
+  const dt = Math.min(0.05, (t - last) / 1000); last = t;
+  let f = jy, s = jx;
+  if (keys['w'] || keys['arrowup']) f += 1; if (keys['s'] || keys['arrowdown']) f -= 1;
+  if (keys['d']) s += 1; if (keys['a']) s -= 1;
+  if (keys['arrowleft']) st.yaw += 90 * dt; if (keys['arrowright']) st.yaw -= 90 * dt;
+  if (f || s) {
+    const y = st.yaw * Math.PI / 180, sp = 150 * dt;
+    tryMove((Math.cos(y) * f + Math.sin(y) * s) * sp, (Math.sin(y) * f - Math.cos(y) * s) * sp);
+  }
+  cam.position.set(st.x * S, st.eye * S, -st.y * S);
+  cam.rotation.y = (st.yaw - 90) * Math.PI / 180; cam.rotation.x = st.pitch * Math.PI / 180;
+  renderer.render(scene, cam);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
