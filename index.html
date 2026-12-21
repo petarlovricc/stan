@@ -456,7 +456,8 @@ function chair(cx, cy, ang) {
   [[-16, -16], [16, -16], [-16, 16], [16, 16]].forEach(l => { const p = rotp([cx + l[0], cy + l[1]], cx, cy, ang); rod([p[0], p[1], 0.5], [p[0], p[1], 42], 0.9, M.bronze, g); });
 }
 const chairSpots = [[361.5, 440, 0], [361.5, 505, 0], [478.5, 440, 180], [478.5, 505, 180], [420, 383.5, 90]]; // Oleandro, real model from data.json
-obst.push([336, 358, 504, 560]);
+// table 90 x 160 and each chair on its own (a single box round the whole set closed the way to the stair)
+obst.push([375, 392, 465, 553]); chairSpots.forEach(c => obst.push([c[0] - 24, c[1] - 24, c[0] + 24, c[1] + 24]));
 const ondaLights = [], ondaShades = [];
 // Grupa Onda shade colours: deep tone on top fading to opal white at the base
 const ONDA = [{name: 'smeđa', hi: '#5b311c'}, {name: 'terakota', hi: '#7a2c15'}, {name: 'dimna crna', hi: '#1a1918'}];
