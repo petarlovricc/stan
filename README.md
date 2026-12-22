@@ -1,6 +1,6 @@
 # Šetnja stanom
 
-Interaktivna 3D šetnja kroz dnevni boravak, blagovaonicu i kuhinju mog stana. Služi za isprobavanje namještaja, boja i rasvjete prije kupnje.
+Interaktivna 3D šetnja kroz obje etaže mog stana: dnevni boravak, blagovaonicu, kuhinju, stepenice i donju etažu sa spavaćim sobama. Služi za isprobavanje namještaja, boja i rasvjete prije kupnje.
 
 **Otvori:** https://petarlovricc.github.io/stan/
 
@@ -36,6 +36,7 @@ Na Androidu otvori link u Chromeu, otvori izbornik **⋮** i odaberi **Dodaj na 
 - TV 55" / 65"
 - boja lampi Onda
 - drvo: natural oak / european walnut
+- gornji kuhinjski elementi: hrast / orah
 - zavjese
 
 Postavke se pamte na uređaju (lokalno u pregledniku).
@@ -44,13 +45,13 @@ Postavke se pamte na uređaju (lokalno u pregledniku).
 
 | Prostor | Komad |
 |---|---|
-| Dnevni boravak | Prostoria Aire 110 trosjed i Aire 90 otok na bazi L1 |
+| Dnevni boravak | Prostoria Aire 110 trosjed i Aire 90 otok na bazi L1, tkanina Orsetto 01/2 |
 | | Prostoria Polygon stolić Ø72 |
 | | Linie Design Asko tepih 200 × 300, Steel |
 | TV zid | Calligaris Lake 225 (CS6076-7), P12 Smoke, keramička ploča Bronze |
 | | Sony Bravia 6 OLED 65" (ili 55") |
 | Blagovaonica | Calligaris Silhouette 160 × 90, bronca |
-| | 5 × Calligaris Oleandro, Hemp |
+| | 6 × Calligaris Oleandro, Hemp (šesta stoji uz zid prema ulazu) |
 | Rasvjeta | Lodes Tidal 60, champagne, s dimmerom |
 | | Grupa Onda × 2 |
 | | IKEA Nymåne s 3 reflektora |
@@ -65,10 +66,13 @@ Mjere namještaja su iz tehničkih listova i modela proizvođača (OBJ, SKP i DW
 |---|---|
 | `index.html` | cijela aplikacija (Three.js r128 s cdnjs) |
 | `data.json` | geometrija namještaja i zidova |
+| `bake.json`, `lm_*.webp` | unaprijed izračunato dnevno svjetlo i svjetlo svake lampe |
+| `floor.jpg`, `tread.jpg`, `marble.jpg`, `orsetto*.jpg` | pod, gazišta, kupaonske pločice i tkanina kauča |
+| `pano.jpg` | ilustracija pogleda kroz prozor |
 | `oak.jpg`, `walnut.jpg`, `ceramic.jpg` | teksture drva i keramike |
 | `tvscreen.jpg` | slika na ekranu televizora |
 | `manifest.webmanifest`, `icon-*.png` | postavke i ikone za instalaciju na početni zaslon |
 
-Lokalno se pokreće tako da se u mapi repozitorija pokrene web poslužitelj, npr. `python3 -m http.server`, pa se otvori `http://localhost:8000`. Stranica mora ići preko poslužitelja jer se `data.json` učitava preko `fetch`, pa ne radi kad se `index.html` otvori izravno kao datoteka.
+Lokalno se pokreće tako da se u mapi repozitorija pokrene web poslužitelj, npr. `python3 -m http.server`, pa se otvori `http://localhost:8000`. Stranica mora ići preko poslužitelja jer se podaci učitavaju preko `fetch`, pa ne radi kad se `index.html` otvori izravno kao datoteka.
 
 Modeli namještaja izvedeni su iz datoteka proizvođača (Prostoria, Calligaris) i ovdje su samo za osobnu uporabu.
