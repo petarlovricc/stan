@@ -105,7 +105,7 @@ html.rot #views,#x{flex-wrap:wrap;overflow:visible} html.rot #top h1{display:non
 <li><b>Stropna lampa Lodes Tidal 60 u champagne boji</b> (Ø60 × 6,1 cm; gumbom usporedi s Tidal 45): za dnevni dio od ~4 × 3,8 m po proporciji odgovara 60, a champagne se veže uz broncu stola i Oleandra.</li>
 <li><b>Kuhinja po tvojim referencama</b> (U, u niši 195 × 260 cm): na lijevom zidu stup s ugradbenim frižiderom i stup s mikrovalnom i pećnicom, koji završavaju prije prozorčića; na stražnjem zidu ladičar 90 s indukcijom 80 i uski izvlačni 30, iznad gornji element do stropa s napom i LED trakom; desno sudoper u inoxu s istim gornjim elementima iznad, samo plićim (30 cm umjesto 35, da se ne udaraš glavom) i, uz stup, visoki element s bojlerom i rešetkom za zrak (ispod perilica posuđa). Greige mat bez ručki, plint u bronci, radna ploča i obloga u svijetlom bež kamenu; u desnom kutu ostaje stup instalacija od poda do stropa, a gornji elementi iznad ploče i iznad sudopera idu do njega. Gornji elementi su u <b>prirodnom hrastu</b> (tvoj izbor): prate pod i Prostoriju, pa kuhinja iz dnevnog boravka ostaje mirna pozadina; gumb <b>Kuhinja gore</b> ih uspoređuje s orahom i greigeom, a <b>LED kuhinja</b> pali traku. Utičnice za frižider, pećnicu i mikrovalnu treba premjestiti na lijevi zid.</li>
 <li><b>Donja etaža</b> (prema tlocrtu, kota −2,90): U-stepenice s 15 stepenika po 19,3 cm i zavojnim gazištima, hodnik 200 cm, dvije spavaće sobe 396 × 360 i 400 × 360 cm s kliznim vratima 220/240 na terasu i kupaonica 220 × 225 cm. Ostavljena je kakva jest, bez namještaja. Ispravio sam i gornju etažu na stvarnu dubinu od 580 cm, pa su sjeverni zid i kuhinja 20 cm sjevernije.</li>
-<li><b>Detalji iz tvojih fotografija i videa</b>: pod je preuzet s fotografije (daske 20 × 120 cm, svijetle fuge, smjer istok-zapad), tamna drvena gazišta s nosom preko bijelih čela, PVC prozori s kvakama i spuštenim roletama, bijele letvice 7 cm, klima, alarm, senzori, utičnice i prekidači, kupaonica s kadom, stijenkom i ormarićem, terasa sa staklenom ogradom. Mjere utičnica i sitnih detalja očitane su s fotografija. Pogled kroz prozor je ilustracija.</li>\n<li><b>Stepenice</b> na videu nemaju ogradu: u šetnji na rubu postoji samo nevidljiva prepreka.</li>\n<li><b>Svjetlo</b>: odsjaji prostorije na keramici, staklu i ekranu, mekše sjene i tekstura tkanina (bouclé, tkanje, lan).</li>
+<li><b>Detalji iz tvojih fotografija i videa</b>: pod je preuzet s fotografije (daske 20 × 120 cm, svijetle fuge, smjer istok-zapad), tamna drvena gazišta s nosom preko bijelih čela, PVC prozori s kvakama i spuštenim roletama, bijele letvice 7 cm, klima, alarm, senzori, utičnice i prekidači, kupaonica s kadom, stijenkom i ormarićem, terasa sa staklenom ogradom. Mjere utičnica i sitnih detalja očitane su s fotografija. Pogled kroz prozor je ilustracija.</li>\n<li><b>Kauč i jastuci</b>: Prostoria Orsetto 01/2, ton i petlje preuzeti s fotografije uzorka.</li>\n<li><b>Šesta stolica</b>: od kraja stola do zida je 27 cm pa stoji uz zid prema ulazu. Za šest osoba stol se pomakne oko 40 cm prema boravku.</li>\n<li><b>Stepenice</b> na videu nemaju ogradu: u šetnji na rubu postoji samo nevidljiva prepreka.</li>\n<li><b>Svjetlo</b>: odsjaji prostorije na keramici, staklu i ekranu, mekše sjene i tekstura tkanina (bouclé, tkanje, lan).</li>
 </ul></div>
 </div>
 <script>
@@ -548,7 +548,8 @@ function chair(cx, cy, ang) {
   prism(arc(0, 0, 27.6, 120, 240, 20).concat(arc(0, 0, 26, 240, 120, 20)).map(p => rotp([cx + p[0], cy + p[1]], cx, cy, ang)), 66, 68, M.bronze, g);
   [[-16, -16], [16, -16], [-16, 16], [16, 16]].forEach(l => { const p = rotp([cx + l[0], cy + l[1]], cx, cy, ang); rod([p[0], p[1], 0.5], [p[0], p[1], 42], 0.9, M.bronze, g); });
 }
-const chairSpots = [[361.5, 440, 0], [361.5, 505, 0], [478.5, 440, 180], [478.5, 505, 180], [420, 383.5, 90]]; // Oleandro, real model from data.json
+// 6th chair: 27 cm from the table end to the north wall is not enough, so it waits by the wall
+const chairSpots = [[361.5, 440, 0], [361.5, 505, 0], [478.5, 440, 180], [478.5, 505, 180], [420, 383.5, 90], [566, 262, 180]]; // Oleandro, real model from data.json
 // table 90 x 160 and each chair on its own (a single box round the whole set closed the way to the stair)
 obst.push([375, 392, 465, 553]); chairSpots.forEach(c => obst.push([c[0] - 24, c[1] - 24, c[0] + 24, c[1] + 24]));
 const ondaLights = [], ondaShades = [];
@@ -640,7 +641,10 @@ ao(609, 320, 804, 381, 0.15, 0.5); ao(743, 381, 804, 580, 0.15, 0.5); ao(609, 51
 obst.push([609, 320, 804, 381], [743, 381, 804, 580], [609, 516, 744, 580]);
 
 // ---------- curtains: white sheer, ceiling track, over every window ----------
-M.track = mat('#fafafa', {roughness: .5}); M.wall.shadowSide = M.ceil.shadowSide = THREE.DoubleSide; const curtains = new THREE.Group(); scene.add(curtains);
+M.track = mat('#fafafa', {roughness: .5}); M.wall.shadowSide = M.ceil.shadowSide = THREE.DoubleSide; { // Prostoria Orsetto 01/2: colour and loops taken from the photo of the swatch, 1 tile = 13 cm
+  const t = woodTex('orsetto.jpg'), n = new THREE.TextureLoader().load('orsetto_n.jpg'); n.wrapS = n.wrapT = THREE.RepeatWrapping; n.anisotropy = t.anisotropy; t.repeat.set(5 / 13, 5 / 13); n.repeat.copy(t.repeat);
+  M.cream.color.set(0xffffff); M.cream.map = t; M.cream.normalMap = n; M.cream.normalScale.set(.8, .8); }
+const curtains = new THREE.Group(); scene.add(curtains);
 const curtMat = new THREE.MeshStandardMaterial({color: C('#f8f6f1'), roughness: 0.95, side: THREE.DoubleSide, transparent: true, opacity: 0.86});
 linenN.repeat.set(36, 18); curtMat.normalMap = linenN; curtMat.normalScale = new THREE.Vector2(0.35, 0.35);
 function curtain(alongY, a, b, fixed, z0, z1) {
