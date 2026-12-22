@@ -19,7 +19,7 @@ Na Androidu otvori link u Chromeu, otvori izbornik **⋮** i odaberi **Dodaj na 
 | Brzi skok | gumbi Ulaz, Kauč i stolić, Sofa, TV zid, Blagovaonica, Kuhinja | isto |
 
 **Glavni gumbi:**
-- **Uredi** otvara uređivanje: dodirni komad i povuci ga, okreni, kopiraj ili ukloni. **+ Dodaj** ubacuje nove komade (krevet, ormar, komoda, stol…) po tvojim mjerama, a **Tlocrt** prikazuje etažu odozgo. Razmaci do zidova i drugih komada pišu u centimetrima. Gumb **Regal** u opcijama na istom zidu mijenja Shtef 03 i Kave Home Adumu (100 × 40 × 65,5 cm) u tamnom hrastu, hrastu i bordo laku. Uz Adumu dolazi slika 70 × 100 cm, a gumb **Slika** mijenja motiv ili je miče. Početni izgled ima tamnu Adumu, dvije slike i fikus. Regalu Shtef mijenjaš kompoziciju i visinu od poda, a male stvari vučeš s police na policu ako po visini stanu.
+- **Uredi** otvara uređivanje: dodirni komad i povuci ga, okreni, kopiraj ili ukloni. **+ Dodaj** ubacuje nove komade (krevet, ormar, komoda, stol…) po tvojim mjerama, a **Tlocrt** prikazuje etažu odozgo. Razmaci do zidova i drugih komada pišu u centimetrima. Gumb **Regal** u opcijama na istom zidu mijenja Shtef 03 i Kave Home Adumu (100 × 40 × 65,5 cm) u tamnom hrastu, hrastu i bordo laku. Uz Adumu dolazi slika 70 × 100 cm, a gumb **Slika** mijenja motiv ili je miče. Početni izgled ima tamnu Adumu sa slikom, fikus, Arigato i kuhinju u greigeu. Regalu Shtef mijenjaš kompoziciju i visinu od poda, a male stvari vučeš s police na policu ako po visini stanu.
 - **Večer / Dan** mijenja dnevno svjetlo i večernju rasvjetu.
 - **Sjedni** spušta pogled na visinu sjedenja.
 - **Odluke** prikazuje popis odluka o uređenju s obrazloženjem.
@@ -33,11 +33,11 @@ Na Androidu otvori link u Chromeu, otvori izbornik **⋮** i odaberi **Dodaj na 
 
 **Opcije ▾** sadrži izbore:
 - Tidal 60 / 45
-- podna lampa Nymåne / Arigato
+- podna lampa Arigato / Nymåne
 - TV 55" / 65"
 - boja lampi Onda
 - drvo: natural oak / european walnut
-- gornji kuhinjski elementi: hrast / orah
+- gornji kuhinjski elementi: greige / hrast / orah
 - zavjese
 
 Postavke se pamte na uređaju (lokalno u pregledniku).
@@ -55,7 +55,7 @@ Postavke se pamte na uređaju (lokalno u pregledniku).
 | | 6 × Calligaris Oleandro, Hemp (šesta stoji u ulazu) |
 | Rasvjeta | Lodes Tidal 60, champagne, s dimmerom |
 | | Grupa Onda × 2 |
-| | IKEA Nymåne s 3 reflektora |
+| | Grupa Arigato |
 | | IKEA Økensand |
 | Ostalo | bijele lanene zavjese, pod usklađen s postojećim laminatom |
 
