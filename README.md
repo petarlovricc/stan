@@ -19,7 +19,7 @@ Na Androidu otvori link u Chromeu, otvori izbornik **⋮** i odaberi **Dodaj na 
 | Brzi skok | gumbi Ulaz, Kauč i stolić, Sofa, TV zid, Blagovaonica, Kuhinja | isto |
 
 **Glavni gumbi:**
-- **Uredi** otvara uređivanje: dodirni komad i povuci ga, okreni, kopiraj ili ukloni. **+ Dodaj** ubacuje nove komade (krevet, ormar, komoda, stol…) po tvojim mjerama, a **Tlocrt** prikazuje etažu odozgo. Razmaci do zidova i drugih komada pišu u centimetrima. Regalu Shtef mijenjaš kompoziciju i visinu od poda.
+- **Uredi** otvara uređivanje: dodirni komad i povuci ga, okreni, kopiraj ili ukloni. **+ Dodaj** ubacuje nove komade (krevet, ormar, komoda, stol…) po tvojim mjerama, a **Tlocrt** prikazuje etažu odozgo. Razmaci do zidova i drugih komada pišu u centimetrima. Regalu Shtef mijenjaš kompoziciju i visinu od poda, a male stvari vučeš s police na policu ako po visini stanu.
 - **Večer / Dan** mijenja dnevno svjetlo i večernju rasvjetu.
 - **Sjedni** spušta pogled na visinu sjedenja.
 - **Odluke** prikazuje popis odluka o uređenju s obrazloženjem.
