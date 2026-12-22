@@ -19,7 +19,7 @@ Na Androidu otvori link u Chromeu, otvori izbornik **⋮** i odaberi **Dodaj na 
 | Brzi skok | gumbi Ulaz, Kauč i stolić, Sofa, TV zid, Blagovaonica, Kuhinja | isto |
 
 **Glavni gumbi:**
-- **Uredi** otvara uređivanje: dodirni komad i povuci ga, okreni, kopiraj ili ukloni. **+ Dodaj** ubacuje nove komade (krevet, ormar, komoda, stol…) po tvojim mjerama, a **Tlocrt** prikazuje etažu odozgo. Razmaci do zidova i drugih komada pišu u centimetrima.
+- **Uredi** otvara uređivanje: dodirni komad i povuci ga, okreni, kopiraj ili ukloni. **+ Dodaj** ubacuje nove komade (krevet, ormar, komoda, stol…) po tvojim mjerama, a **Tlocrt** prikazuje etažu odozgo. Razmaci do zidova i drugih komada pišu u centimetrima. Regalu Shtef mijenjaš kompoziciju i visinu od poda.
 - **Večer / Dan** mijenja dnevno svjetlo i večernju rasvjetu.
 - **Sjedni** spušta pogled na visinu sjedenja.
 - **Odluke** prikazuje popis odluka o uređenju s obrazloženjem.
@@ -52,7 +52,7 @@ Postavke se pamte na uređaju (lokalno u pregledniku).
 | TV zid | Calligaris Lake 225 (CS6076-7), P12 Smoke, keramička ploča Bronze |
 | | Sony Bravia 6 OLED 65" (ili 55") |
 | Blagovaonica | Calligaris Silhouette 160 × 90, bronca |
-| | 6 × Calligaris Oleandro, Hemp (šesta stoji uz zid prema ulazu) |
+| | 6 × Calligaris Oleandro, Hemp (šesta stoji u ulazu) |
 | Rasvjeta | Lodes Tidal 60, champagne, s dimmerom |
 | | Grupa Onda × 2 |
 | | IKEA Nymåne s 3 reflektora |
@@ -68,6 +68,7 @@ Mjere namještaja su iz tehničkih listova i modela proizvođača (OBJ, SKP i DW
 | `index.html` | cijela aplikacija (Three.js r128 s cdnjs) |
 | `data.json` | geometrija namještaja i zidova |
 | `bake.json`, `lm_*.webp` | unaprijed izračunato dnevno svjetlo i svjetlo svake lampe |
+| `shtef_NN.json` | Prostoria Shtef, 12 kompozicija u tvorničkim mjerama |
 | `le_*.webp`, `probes.json` | svjetlo praznog stana, za pomaknut i dodan namještaj |
 | `floor.jpg`, `tread.jpg`, `marble.jpg`, `orsetto*.jpg` | pod, gazišta, kupaonske pločice i tkanina kauča |
 | `pano.jpg` | ilustracija pogleda kroz prozor |
