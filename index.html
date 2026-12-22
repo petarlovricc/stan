@@ -852,6 +852,8 @@ function lightUV(list) {       // same routine for the offline bake and in the p
   for (const c of charts) { const at = c.m.geometry.attributes.luv, du = c.u1 - c.u0 || 1, dv = c.v1 - c.v0 || 1; for (const [i, a, b] of c.t) at.setXY(i, (c.x + .5 + (a - c.u0) / du * (c.w - 1)) / LMW, (c.y + .5 + (b - c.v0) / dv * (c.h - 1)) / LMH); }
   return {charts, LMH};
 }
+// parts that lie exactly in the plane of the part they are built into: say which one is in front, so they do not flicker
+[[M.kInox, 1], [M.tread, 1], [M.pvc, 1], [M.kVent, 1], [M.terrace, 1], [M.doorW, 1], [M.sockD, 2], [M.tvScreen, 2]].forEach(([m, k]) => { if (m) { m.polygonOffset = true; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -8 * k; } });
 function hookAll() { const seen = new Set(); scene.traverse(o => { if (o.material && o.material.isMeshStandardMaterial && !seen.has(o.material)) { seen.add(o.material); if (o.userData.noBake || o.material === M.track) return; o.material.onBeforeCompile = bakeHook; o.material.needsUpdate = true; } });
   curtMat.onBeforeCompile = () => {}; M.grass.onBeforeCompile = () => {}; M.glass.onBeforeCompile = () => {}; }
 async function applyBake() {
@@ -868,6 +870,9 @@ async function applyBake() {
   for (const ms of by.values()) { if (ms.length < 2) continue; let n = 0; ms.forEach(m => n += m.geometry.attributes.position.count); const P = new Float32Array(n * 3), Q = new Float32Array(n * 3), U = new Float32Array(n * 2), Lv = new Float32Array(n * 2), v = new THREE.Vector3(), nm = new THREE.Matrix3(); let o = 0;
     for (const m of ms) { const a = m.geometry.attributes, c = a.position.count; nm.getNormalMatrix(m.matrixWorld); for (let i = 0; i < c; i++) { v.fromBufferAttribute(a.position, i).applyMatrix4(m.matrixWorld).toArray(P, (o + i) * 3); v.fromBufferAttribute(a.normal, i).applyMatrix3(nm).normalize().toArray(Q, (o + i) * 3); if (a.uv) { U[(o + i) * 2] = a.uv.getX(i); U[(o + i) * 2 + 1] = a.uv.getY(i); } Lv[(o + i) * 2] = a.luv.getX(i); Lv[(o + i) * 2 + 1] = a.luv.getY(i); } o += c; m.parent.remove(m); m.geometry.dispose(); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(Q, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setAttribute('luv', new THREE.BufferAttribute(Lv, 2)); add(new THREE.Mesh(g, ms[0].material), ms[0].castShadow, true, scene); }
+  // the floor slab's edge sits flush in the stairwell wall and showed as a brown dashed line: that one face is plastered, so it gets the wall's material
+  { const P = [], N = [], L = []; scene.traverse(m => { if (!m.isMesh || m.material !== M.floor) return; const {position: p, normal: n, luv: l} = m.geometry.attributes; for (let i = 0; i < p.count; i++) if (n.getX(i) < -.9 && Math.abs(p.getX(i) - 2.31) < .002 && Math.abs(p.getY(i) + .005) < .007 && p.getZ(i) < -3.79 && p.getZ(i) > -4.81) { P.push(p.getX(i), p.getY(i), p.getZ(i)); N.push(-1, 0, 0); L.push(l.getX(i), l.getY(i)); p.setX(i, 2.36); } p.needsUpdate = true; });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('luv', new THREE.Float32BufferAttribute(L, 2)); g.setAttribute('uv', new THREE.Float32BufferAttribute(L.map(() => 0), 2)); if (P.length) add(new THREE.Mesh(g, M.wall), false, true, scene); }
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; document.addEventListener('click', () => { renderer.shadowMap.needsUpdate = true; });
   setLight();
 }
