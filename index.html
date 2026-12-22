@@ -331,10 +331,10 @@ wbox('x', 200, -1, 606, 624, 138, 151, 0, 2.6, M.sock); wbox('x', 200, -1, 608, 
 wbox('x', 580, -1, 222, 228, 236, 247, 0, 4, M.sock); wbox('y', 241, 1, 362, 368, 238, 249, 0, 4, M.sock);
 // Toshiba wall unit between the two garden doors
 { const g = new THREE.Group(); scene.add(g); const pr = [[0, 0], [6, -1], [17, 3], [21, 9], [21.5, 26], [20, 29.5], [0, 29.5]], sh = new THREE.Shape(pr.map(p => new THREE.Vector2(p[0] * S, p[1] * S)));
-  const geo = new THREE.ExtrudeGeometry(sh, {depth: 0.8, bevelEnabled: false}); geo.rotateY(Math.PI / 2); const me = new THREE.Mesh(geo, M.sock); me.position.set(3.8, 2.11, -5.8); add(me, true, true, g); me.userData.flat = true;
-  const lou = box(386, 561.5, 211.2, 454, 571, 211.8, M.sockD, g, false); lou.rotation.x = -0.32; lou.position.y -= .012; box(384, 558.4, 219.5, 456, 558.6, 219.8, M.sockD, g, false); }
+  const geo = new THREE.ExtrudeGeometry(sh, {depth: 0.8, bevelEnabled: false}); geo.rotateY(-Math.PI / 2); const me = new THREE.Mesh(geo, M.sock); me.position.set(4.6, 2.11, -5.8); add(me, true, true, g); me.userData.flat = true;
+  { const lm = new THREE.Mesh(new THREE.BoxGeometry(.68, .006, .085), M.sockD); lm.position.set(4.2, 2.118, -5.682); lm.rotation.x = .30; lm.userData.flat = true; add(lm, false, true, g); } }
 // inner doors: WC (closed, with vent grille) and the dark security door at the entrance
-leaf('x', 203, 648, 734, 0, 208, 727, scene, M.doorW, true); casing('x', 200, -1, 646, 736, 0, 209, scene); box(646, 200, 0, 648, 210, 210, M.doorW); box(734, 200, 0, 736, 210, 210, M.doorW);
+leaf('x', 203, 648, 734, 0, 208, 727, scene, M.doorW, true); casing('x', 200, -1, 646, 736, 0, 209, scene); box(646, 199.6, 0, 648, 210.4, 210, M.doorW); box(734, 199.6, 0, 736, 210.4, 210, M.doorW);
 leaf('y', 808, 98, 198, 0, 209, 108, scene, M.doorD); box(804, 90, 0, 812, 97, 215, M.anthr); box(804, 199, 0, 812, 206, 215, M.anthr); box(804, 97, 209.5, 812, 199, 215, M.anthr); cyl(0, 0, 0, .1, .1, M.steel);
 // recessed kitchen spots and the smoke detector
 M.spot = new THREE.MeshStandardMaterial({color: C('#ffffff'), emissive: C('#ffe8c8'), emissiveIntensity: .05, roughness: .4});
@@ -590,6 +590,9 @@ for (const k of [45, 60]) {
   grp.add(new THREE.Mesh(mk(2, 5), M.tidalBand));           // bottom annulus + tapered outer band + flange
   furn.add(grp); tidalG[k] = grp;
 }
+// light on the ceiling seen through the ring, only while the Lodes is on
+M.tidalIn = new THREE.MeshBasicMaterial({color: 0xffffff}); const tidalIn = [];
+for (const k of [45, 60]) { const t = TIDAL[k], d = new THREE.Mesh(new THREE.CircleGeometry((t.ri + .1) * S, 96), M.tidalIn); d.rotation.x = Math.PI / 2; d.position.set((150 + t.dx) * S, 2.586, -2.15); d.userData.noBake = true; tidalG[k].add(d); tidalIn.push(d); }
 let tidalSize = 60;
 function syncTidal() { for (const k in tidalG) tidalG[k].visible = +k === tidalSize; const b = document.getElementById('bTidal'); if (b) b.textContent = 'Tidal: ' + tidalSize; }
 // ---------- kitchen: the user's chosen design (his reference renders), same parts as the SketchUp model Kuhinja_stan.skp ----------
@@ -693,6 +696,7 @@ function setLight() {
   const on = lampOn, warm = evening ? 1 : 0.55;                       // by day a lit lamp reads weaker against the daylight
   const tl = Math.pow(tidalDim, 1.8);   // slider is perceived brightness, light output follows a perceptual curve
   tidal.intensity = on.tidal ? 1.4 * warm * tl : (evening ? 0 : 0.35); M.tidalLed.emissiveIntensity = on.tidal ? 0.3 + 1.9 * tl : 0.3;
+  tidalIn.forEach(d => { d.visible = on.tidal; }); M.tidalIn.color.setRGB(1, .87, .69).multiplyScalar(.12 + 1. * tl);
   document.getElementById('dimVal').textContent = Math.round(tidalDim * 100) + '%'; document.getElementById('tidalDim').value = Math.round(tidalDim * 100);
   ondaLights.forEach(l => l.intensity = on.onda ? 0.9 * warm : 0); M.onda.emissiveIntensity = on.onda ? 0.35 : 0;
   const ar = on.podna && floorLamp === 'arigato', ny = on.podna && floorLamp === 'nymane';
@@ -813,10 +817,16 @@ fetch('data.json').then(r => r.json()).then(d => {
 // ---------- baked light: path-traced offline (soft daylight from every window, bounce from floor and walls, each lamp on its own channel) ----------
 // flat surfaces use a light-map atlas, curved furniture stores the light per vertex. "Večer", the lamp switches and the dimmer only change the weights, so the phone draws no lamp in real time.
 const bkU = {tD: {value: null}, tA: {value: null}, tB: {value: null}, bkOn: {value: 0}, wDay: {value: 1}, wA: {value: new THREE.Vector3()}, wB: {value: new THREE.Vector3()}, sD: {value: 1}, sA: {value: new THREE.Vector3(1, 1, 1)}, sB: {value: new THREE.Vector3(1, 1, 1)}, lc: {value: new THREE.Color(1, .85, .66)}, dc: {value: new THREE.Color(1, 1, 1)}};
+// smooth (B-spline) reading of the light map, sampled inside the pixel (centroid) so thin edges do not pick up a neighbour
+const CEN = renderer.capabilities.isWebGL2 ? '#define CEN_OUT centroid out\n#define CEN_IN centroid in\n' : '#define CEN_OUT varying\n#define CEN_IN varying\n';
+const BSP = `vec3 bsp(sampler2D t, vec2 uv) { vec2 R = vec2(2048., LMH_), p = uv * R - .5, f = fract(p), i = p - f, g = 1. - f;
+  vec2 w0 = g * g * g / 6., w1 = (4. - 6. * f * f + 3. * f * f * f) / 6., w3 = f * f * f / 6., w2 = 1. - w0 - w1 - w3, s0 = w0 + w1, s1 = w2 + w3, a = (i - .5 + w1 / s0) / R, b = (i + 1.5 + w3 / s1) / R;
+  return (texture2D(t, a).rgb * s0.x + texture2D(t, vec2(b.x, a.y)).rgb * s1.x) * s0.y + (texture2D(t, vec2(a.x, b.y)).rgb * s0.x + texture2D(t, b).rgb * s1.x) * s1.y; }\n`;
+let bkLMH = 1344;
 function bakeHook(sh) { Object.assign(sh.uniforms, bkU);
-  sh.vertexShader = 'attribute vec2 luv; attribute vec4 bk0; attribute vec4 bk1; varying vec2 vL; varying vec4 vB0; varying vec4 vB1; varying float vBy;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vL = luv; vB0 = bk0; vB1 = bk1; vBy = (modelMatrix * vec4(position, 1.)).y;');
-  sh.fragmentShader = 'uniform sampler2D tD, tA, tB; uniform float bkOn, wDay, sD; uniform vec3 wA, wB, sA, sB, lc, dc; varying vec2 vL; varying vec4 vB0; varying vec4 vB1; varying float vBy;\n' + sh.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
-  if (bkOn > .5) { vec3 d0, a0, b0; if (vL.x > 0.) { d0 = texture2D(tD, vL).rgb; a0 = texture2D(tA, vL).rgb; b0 = texture2D(tB, vL).rgb; }
+  sh.vertexShader = CEN + 'attribute vec2 luv; attribute vec4 bk0; attribute vec4 bk1; CEN_OUT vec2 vL; varying vec4 vB0; varying vec4 vB1; varying float vBy;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vL = luv; vB0 = bk0; vB1 = bk1; vBy = (modelMatrix * vec4(position, 1.)).y;');
+  sh.fragmentShader = CEN + 'uniform sampler2D tD, tA, tB; uniform float bkOn, wDay, sD; uniform vec3 wA, wB, sA, sB, lc, dc; CEN_IN vec2 vL; varying vec4 vB0; varying vec4 vB1; varying float vBy;\n' + BSP.replace('LMH_', bkLMH.toFixed(1)) + sh.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+  if (bkOn > .5) { vec3 d0, a0, b0; if (vL.x > 0.) { d0 = wDay > .001 ? bsp(tD, vL) : vec3(0.); a0 = wA.x + wA.y + wA.z > 0. ? bsp(tA, vL) : vec3(0.); b0 = bsp(tB, vL); }
     else { d0 = vB0.rgb; a0 = vec3(vB0.a, vB1.xy); b0 = vBy > -.31 ? vec3(vB1.zw, 0.) : vec3(vB1.z, 0., vB1.w); }
     vec3 bE = pow(d0 * d0 * sD, vec3(.66)) * wDay * dc + lc * (dot(a0 * a0 * sA, wA) + dot(b0 * b0 * sB, wB));
     float bn = clamp(dot(normal, geometryNormal), 0., 1.); bE *= .35 + .65 * bn * bn;
@@ -837,7 +847,7 @@ function lightUV(list) {       // same routine for the offline bake and in the p
       for (let k = 0; k < 3; k++) { const a = v[k].dot(c.U), b = v[k].dot(c.V); c.t.push([i + k, a, b]); c.u0 = Math.min(c.u0, a); c.u1 = Math.max(c.u1, a); c.v0 = Math.min(c.v0, b); c.v1 = Math.max(c.v1, b); } } });
   for (const c of charts) { const q = L => { const cm = L / S; return Math.max(2, Math.min(700, Math.ceil(cm / Math.max(1, Math.min(TX, cm / 3))) + 1)); }; c.w = q(c.u1 - c.u0); c.h = q(c.v1 - c.v0); }
   const ord = charts.map((c, i) => i).sort((a, b) => charts[b].h - charts[a].h || charts[b].w - charts[a].w || a - b); let x = 1, y = 1, rh = 0;
-  for (const i of ord) { const c = charts[i]; if (x + c.w + 1 > LMW) { x = 1; y += rh + 1; rh = 0; } c.x = x; c.y = y; x += c.w + 1; rh = Math.max(rh, c.h); }
+  for (const i of ord) { const c = charts[i]; if (x + c.w + 1 > LMW) { x = 1; y += rh + 2; rh = 0; } c.x = x; c.y = y; x += c.w + 2; rh = Math.max(rh, c.h); }
   const LMH = Math.ceil((y + rh + 1) / 64) * 64;
   for (const c of charts) { const at = c.m.geometry.attributes.luv, du = c.u1 - c.u0 || 1, dv = c.v1 - c.v0 || 1; for (const [i, a, b] of c.t) at.setXY(i, (c.x + .5 + (a - c.u0) / du * (c.w - 1)) / LMW, (c.y + .5 + (b - c.v0) / dv * (c.h - 1)) / LMH); }
   return {charts, LMH};
@@ -845,7 +855,7 @@ function lightUV(list) {       // same routine for the offline bake and in the p
 function hookAll() { const seen = new Set(); scene.traverse(o => { if (o.material && o.material.isMeshStandardMaterial && !seen.has(o.material)) { seen.add(o.material); if (o.userData.noBake || o.material === M.track) return; o.material.onBeforeCompile = bakeHook; o.material.needsUpdate = true; } });
   curtMat.onBeforeCompile = () => {}; M.grass.onBeforeCompile = () => {}; M.glass.onBeforeCompile = () => {}; }
 async function applyBake() {
-  const list = bakeMeshes(), at = lightUV(list); window.__bake = {list, at};
+  const list = bakeMeshes(), at = lightUV(list); window.__bake = {list, at}; bkLMH = at.LMH;
   const buf = await fetch('bake.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => Uint8Array.from(atob(j[0].b), c => c.charCodeAt(0)).buffer), hl = new DataView(buf).getUint32(0, true), hd = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), D = new Uint8Array(buf, 4 + hl);
   let off = 0; for (const m of list) { if (m.userData.flat) continue; const n = m.geometry.attributes.position.count, g = new THREE.BufferGeometry(); for (const k in m.geometry.attributes) g.setAttribute(k, m.geometry.attributes[k]); g.setIndex(m.geometry.index);
     g.setAttribute('bk0', new THREE.BufferAttribute(D.slice(off, off + n * 4), 4, true)); g.setAttribute('bk1', new THREE.BufferAttribute(D.slice(off + n * 4, off + n * 8), 4, true)); off += n * 8; m.geometry = g; }
