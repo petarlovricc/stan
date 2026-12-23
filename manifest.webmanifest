@@ -5,7 +5,7 @@
  "scope": "./",
  "display": "fullscreen",
  "orientation": "any",
- "background_color": "#dfe6ea",
+ "background_color": "#d6cec1",
  "theme_color": "#1d2733",
  "icons": [
   {

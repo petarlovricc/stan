@@ -16,7 +16,7 @@
 :root{color-scheme:light;--ink:#14212b;--chip:rgba(255,255,255,.86);--acc:#b0302a}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#dfe6ea;font:15px/1.4 "Hanken Grotesk",system-ui,sans-serif;color:var(--ink);touch-action:none;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#d6cec1;font:15px/1.4 "Hanken Grotesk",system-ui,sans-serif;color:var(--ink);touch-action:none;-webkit-user-select:none;user-select:none}
 canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&display=swap">
@@ -49,7 +49,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #app{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden}
 #top{padding-top:max(10px,env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
 #joy{left:max(22px,calc(env(safe-area-inset-left) + 10px));bottom:max(26px,calc(env(safe-area-inset-bottom) + 10px))}
-html.rot #app{transform-origin:0 0}
+html.rot #app{transform-origin:0 0;overflow:visible}
 /* landscape (real or turned) on a phone: hide the title, tighter controls */
 @media (max-height:500px){ #views{flex-wrap:wrap;overflow:visible} #top h1{display:none} #top{padding:6px 10px;gap:5px} button{font-size:13px;min-height:32px;padding:0 10px} #joy{width:104px;height:104px;left:14px;bottom:14px} #knob{left:29px;top:29px;width:44px;height:44px} #hint{display:none} }
 html.rot #views,#x{flex-wrap:wrap;overflow:visible} html.rot #top h1{display:none} html.rot #top{padding:6px 10px;gap:5px} html.rot button{font-size:13px;min-height:32px;padding:0 10px} html.rot #joy{width:104px;height:104px;left:14px;bottom:14px} html.rot #knob{left:29px;top:29px;width:44px;height:44px} html.rot #hint{display:none}
@@ -126,7 +126,7 @@ html.rot #edit{left:auto;right:10px;width:350px;margin:0}html.rot.edit #joy{bott
 <li><b>TV 65"</b>: na 2,7 m od kauča daje ~30° vidnog polja i pokriva ~2/3 Lakea.</li>
 <li><b>Pod</b> je usklađen s tvojim pravim laminatom iz videa (srednji topli hrast, duge daske).</li>
 <li><b>Natural oak</b> na Prostoria drvu (tvoj izbor): svijetli hrast razbija tamne mase Lakea, keramike i bronce i drži prostor prozračnim.</li>
-<li><b>Onda u dimno crnoj</b>: prati crni vrh lampe, noge Lakea i crnu Arigato.</li>
+<li><b>Onda u smeđoj</b> (tvoj izbor): veže se na broncu stola i stolica i na tamno drvo Adume. Gumbom <b>Onda</b> usporedi s terakotom i dimnom crnom.</li>
 <li><b>Bijele lanene zavjese</b> do poda na svim prozorima: raspršuju danje svjetlo i smiruju velike staklene plohe.</li>
 <li><b>Bez Polygon fotelje</b> (tvoja odluka): u kutu između prozora i balkonskih vrata stoji <b>IKEA Økensand</b> podna lampa (154 cm, plisirano bijelo sjenilo, noge od bukve).</li>
 <li><b>Dekor</b>: knjige i visoka vaza s granama na lijevom kraju Lakea (ne zaklanjaju ekran), knjiga i crna zdjelica na stoliću, niska keramička zdjela na stolu.</li>
@@ -526,7 +526,7 @@ obst.push([105, 210, 195, 300]);
 // sofa base plate (mesh comes from data.json)
 // sofa base plate: real Aire mesh (data.json sofaPlate)
 obst.push([230, 103, 328, 337]);
-const CUSH = [[289, 150, 66, -Math.PI / 2 + .12, -.30, .05], [290, 291, 66, -Math.PI / 2 - .16, -.32, -.06]];
+const CUSH = [[299.5, 157, 66.2, -Math.PI / 2 + .1, -.37, .025], [299, 282, 66.2, -Math.PI / 2 - .14, -.4, -.04]];
 // coffee table: variant
 const tAire = new THREE.Group(); furn.add(tAire);
 if (VARIANT === 'aire') { for (const bx of [box(105, 110, 29, 195, 200, 33, M.oak, tAire), box(120, 125, 1, 180, 185, 29, M.oak, tAire)]) bx.geometry = worldUV(bx.geometry, false); }
@@ -593,12 +593,12 @@ const chairSpots = [[361.5, 440, 0], [361.5, 505, 0], [478.5, 440, 180], [478.5,
 obst.push([375, 392, 465, 553]); chairSpots.forEach(c => obst.push([c[0] - 24, c[1] - 24, c[0] + 24, c[1] + 24]));
 const ondaLights = [], ondaShades = [];
 // Grupa Onda shade colours: deep tone on top fading to opal white at the base
-const ONDA = [{name: 'smeđa', hi: '#5b311c'}, {name: 'terakota', hi: '#7a2c15'}, {name: 'dimna crna', hi: '#1a1918'}];
-let ondaIx = 2;
+const ONDA = [{name: 'smeđa', hi: '#54301d', mid: '#94694b'}, {name: 'terakota', hi: '#7a2c15'}, {name: 'dimna crna', hi: '#1a1918'}];
+let ondaIx = 0;
 function paintOnda() {
   const lo = new THREE.Color('#f3eee7'), hi = new THREE.Color(ONDA[ondaIx].hi), c = new THREE.Color();
   for (const sh of ondaShades) { const pa = sh.geometry.attributes.position, col = new Float32Array(pa.count * 3);
-    for (let i = 0; i < pa.count; i++) { const t = Math.min(1, Math.max(0, (pa.getY(i) / S - 1.6) / 4.2)); c.copy(lo).lerp(hi, Math.pow(t, 0.55)).convertSRGBToLinear(); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+    for (let i = 0; i < pa.count; i++) { const t = Math.min(1, Math.max(0, (pa.getY(i) / S - 1.6) / 4.2)); { const O = ONDA[ondaIx], k = Math.pow(t, 0.55); if (!O.mid) c.copy(lo).lerp(hi, k); else { const md = new THREE.Color(O.mid); k < .42 ? c.copy(lo).lerp(md, k / .42) : c.copy(md).lerp(hi, (k - .42) / .58); } } c.convertSRGBToLinear(); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
     sh.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
   const b = document.getElementById('bOnda'); if (b) b.textContent = 'Onda: ' + ONDA[ondaIx].name;
 }
@@ -803,12 +803,15 @@ var okLight = null;
   const br = mat('#7a6650', {roughness: 1}); [[-6, 3, 72], [5, -4, 80], [1, 7, 66], [-2, -6, 85]].forEach(b => rod([27, 161, z + 26], [27 + b[0], 161 + b[1], z + b[2]], 0.25, br, furn));
 }
 
-{ // two loose cushions 55 x 55 from the Prostoria offer, same fabric as the sofa
-  const N = 26, hw = 27.5, th = 8.5, mk = () => { const pos = [], idx = [], uv = []; for (const sd of [1, -1]) { const o = pos.length / 3; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const u = i / N * 2 - 1, v = j / N * 2 - 1, pinch = 1 - .07 * (1 - Math.pow(Math.abs(v), 2.2)) * Math.pow(Math.abs(u), 3), pin2 = 1 - .07 * (1 - Math.pow(Math.abs(u), 2.2)) * Math.pow(Math.abs(v), 3);
-      const t = Math.pow(Math.max(0, (1 - Math.pow(Math.abs(u), 2.6)) * (1 - Math.pow(Math.abs(v), 2.6))), .48); pos.push(u * hw * pinch * S, v * hw * pin2 * S, sd * t * th * S); uv.push(u * 5.5, v * 5.5); }
+{ // two loose cushions 55 x 55 from the Prostoria offer, same fabric as the sofa: the lower edge rests on the seat, the back leans on the backrest,
+  // the filling has sunk a little, the top bends back over the backrest and its corners drop
+  const N = 26, hw = 27.5, th = 8.2, mk = q => { const pos = [], idx = [], uv = []; for (const sd of [1, -1]) { const o = pos.length / 3; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const u = i / N * 2 - 1, v = j / N * 2 - 1, pinch = 1 - .07 * (1 - Math.pow(Math.abs(v), 2.2)) * Math.pow(Math.abs(u), 3), pin2 = 1 - .07 * (1 - Math.pow(Math.abs(u), 2.2)) * Math.pow(Math.abs(v), 3);
+      const t = Math.pow(Math.max(0, (1 - Math.pow(Math.abs(u), 2.6)) * (1 - Math.pow(Math.abs(v), 2.6))), .48), up = (v + 1) / 2, f = t * th * (1.12 - .3 * up), cr = Math.sin(u * 9 + v * 4 + q) * Math.sin(v * 7 - u * 3 + q * 2) * .32 * t * (.4 + Math.abs(u * v));
+      const bend = -3.0 * Math.pow(up, 2.4) - 1.6 * Math.pow(Math.abs(u), 3) * up * up, dent = -1.7 * Math.exp(-Math.pow((u - .06 * q) / .42, 2)) * Math.pow(up, 7), drop = -1.5 * Math.pow(Math.abs(u), 4) * Math.pow(up, 3), flat = 1.6 * Math.pow(1 - up, 5) * (1 - .5 * u * u);
+      pos.push(u * hw * pinch * (1.035 - .05 * up) * S, (v * hw * pin2 + dent + drop + flat) * S, (sd * (f + cr) + bend) * S); uv.push(u * 5.5, v * 5.5); }
       for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const p = o + j * (N + 1) + i; sd > 0 ? idx.push(p, p + 1, p + N + 1, p + 1, p + N + 2, p + N + 1) : idx.push(p, p + N + 1, p + 1, p + 1, p + N + 1, p + N + 2); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; };
-  for (const [x, y, z, ry, rx, rz] of CUSH) { const m = new THREE.Mesh(mk(), M.cream); m.rotation.order = 'YXZ'; m.position.copy(P3(x, y, z)); m.rotation.set(rx, ry, rz); add(m, true, true, furn); } }
+  CUSH.forEach(([x, y, z, ry, rx, rz], k) => { const m = new THREE.Mesh(mk(k ? -1 : 1), M.cream); m.rotation.order = 'YXZ'; m.position.copy(P3(x, y, z)); m.rotation.set(rx, ry, rz); add(m, true, true, furn); }); }
 { // coffee table: a book and a small black stoneware bowl
   box(128, 128, 32, 152, 148, 34.6, M.paper, furn); box(129, 129, 34.6, 151, 147, 35.4, mat('#a84a32', {roughness: 0.8}), furn);
   lathe(165, 158, 32, [[0, 0], [3, 0], [6, 1.5], [7, 5], [6.6, 5], [5.6, 2], [0, 1.2]], M.gloss, furn, 32);
@@ -916,7 +919,7 @@ async function applyBake() {
   if (off !== hd.n * 8 || at.LMH !== hd.h) throw new Error('bake mismatch ' + off + ' ' + hd.n * 8 + ' ' + at.LMH + ' ' + hd.h);
   const L = u => new Promise((ok, no) => new THREE.TextureLoader().load(u, t => { t.flipY = false; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; ok(t); }, undefined, no));
   const T = await Promise.all(['lm_day.webp', 'lm_a.webp', 'lm_b.webp'].map(L)); [bkU.tD.value, bkU.tA.value, bkU.tB.value] = T; bkU.sD.value = hd.s[0]; bkU.sA.value.fromArray(hd.s, 1); bkU.sB.value.fromArray(hd.s, 4);
-  const pl = []; scene.traverse(o => { if (o.isPointLight || o.isSpotLight) pl.push(o); }); pl.forEach(l => l.parent.remove(l)); bkU.bkOn.value = 1; hookAll(); ED.split(); const inItem = m => { let p = m; while (p) { if (p.userData.item) return true; p = p.parent; } return false; };
+  const pl = []; scene.traverse(o => { if (o.isPointLight || o.isSpotLight) pl.push(o); }); pl.forEach(l => l.parent.remove(l)); furn.traverse(m => { if (m.isMesh) m.receiveShadow = true; }); bkU.bkOn.value = 1; hookAll(); ED.split(); const inItem = m => { let p = m; while (p) { if (p.userData.item) return true; p = p.parent; } return false; };
   // the flat never changes: merge the static flat pieces per material (few draw calls) and draw the sun's shadow map only when something is switched
   const by = new Map(), tog = new Set(Object.values(tvG)); for (const m of list) { if (!m.userData.flat || tog.has(m.parent) || !m.visible || inItem(m)) continue; const k = m.material.uuid + m.castShadow; if (!by.has(k)) by.set(k, []); by.get(k).push(m); }
   for (const ms of by.values()) { if (ms.length < 2) continue; let n = 0; ms.forEach(m => n += m.geometry.attributes.position.count); const P = new Float32Array(n * 3), Q = new Float32Array(n * 3), U = new Float32Array(n * 2), Lv = new Float32Array(n * 2), v = new THREE.Vector3(), nm = new THREE.Matrix3(); let o = 0;
@@ -1019,9 +1022,13 @@ const keys = {};
 addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
+const lvhBox = document.body.appendChild(Object.assign(document.createElement('div'), {style: 'position:fixed;top:0;left:0;width:0;height:100lvh;visibility:hidden;pointer-events:none'}));
+const scrH = () => Math.max(innerHeight, Math.min(lvhBox.offsetHeight || 0, innerHeight + 260));
+let edgeAt = 0; const edgeC = document.createElement('canvas'), edgeX = edgeC.getContext('2d', {willReadFrequently: true}); edgeC.width = edgeC.height = 12;
+function edgeTint(t) { if (t - edgeAt < 500 || !matchMedia('(pointer:coarse)').matches) return; edgeAt = t; try { edgeX.drawImage(renderer.domElement, 0, 0, 12, 12); const d = edgeX.getImageData(0, 0, 12, 12).data, rot = document.documentElement.classList.contains('rot'), av = far => { const a = [0, 0, 0]; for (let i = 0; i < 12; i++) { const k = (rot ? i * 12 + (far ? 11 : 0) : (far ? 11 : 0) * 12 + i) * 4; for (let c = 0; c < 3; c++) a[c] += d[k + c] / 12; } return `rgb(${a.map(Math.round).join()})`; }, A = av(0), B = av(1), h = document.documentElement.style; h.backgroundColor = A; h.backgroundImage = `linear-gradient(${A} 50%, ${B} 50%)`; document.body.style.background = 'transparent'; let m = document.querySelector('meta[name=theme-color]'); if (!m) { m = document.head.appendChild(document.createElement('meta')); m.name = 'theme-color'; } m.content = A; } catch (e) {} }
 function layoutApp() { const a = document.getElementById('app'), r = document.documentElement.classList.contains('rot');
   if (r) { a.style.width = innerHeight + 'px'; a.style.height = innerWidth + 'px'; a.style.transform = `translateX(${innerWidth}px) rotate(90deg)`; } else { a.style.width = a.style.height = a.style.transform = ''; } }
-function resize() { layoutApp(); const rot = document.documentElement.classList.contains('rot'), w = rot ? innerHeight : innerWidth, h = rot ? innerWidth : innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 80 : 68; cam.updateProjectionMatrix(); }
+function resize() { layoutApp(); const rot = document.documentElement.classList.contains('rot'), w = rot ? scrH() : innerWidth, h = rot ? innerWidth : scrH(); renderer.setSize(w, h, false); renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px'; cam.aspect = w / h; cam.fov = w < h ? 80 : 68; cam.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 // iOS reports the new size a moment after it turns: resize again shortly after every orientation change
 const lateResize = () => { [60, 250, 600].forEach(t => setTimeout(() => { if (innerWidth > innerHeight) document.documentElement.classList.remove('rot'); { const on = document.documentElement.classList.contains('rot') || !!document.fullscreenElement, b = document.getElementById('bFull'); b.classList.toggle('on', on); b.textContent = on ? '✕ Uspravno' : '⤢ Horizontalno'; } resize(); }, t)); };
@@ -1043,7 +1050,7 @@ const snap = () => ({x: st.x, y: st.y, z: st.z, yaw: st.yaw, pitch: st.pitch, si
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(snap())); } catch (e) {} };
 setInterval(save, 3000); addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 const boot = d => {
-  try { if (localStorage.getItem('stan-izbor') !== '3') { if (d && typeof d.x === 'number') d = {...d, floor: 'arigato', kit: 2}; floorLamp = 'arigato'; kitIx = 2; localStorage.setItem('stan-izbor', '3'); } } catch (e) {}
+  try { const iz = +localStorage.getItem('stan-izbor') || 0; if (iz < 4) { if (d && typeof d.x === 'number') d = {...d, onda: 0, ...(iz < 3 ? {floor: 'arigato', kit: 2} : {})}; ondaIx = 0; if (iz < 3) { floorLamp = 'arigato'; kitIx = 2; } localStorage.setItem('stan-izbor', '4'); } } catch (e) {}
   if (d && typeof d.x === 'number') { Object.assign(st, {x: d.x, y: d.y, yaw: d.yaw, pitch: d.pitch, sit: !!d.sit, z: typeof d.z === 'number' ? d.z : 0}); camZ = st.z; evening = !!d.evening; if (d.curt === false) curtains.visible = false; if (d.wood) wood = d.wood; if (d.tv === 55 || d.tv === 65) tvSize = d.tv; if (d.onda >= 0 && d.onda < ONDA.length) ondaIx = d.onda; if (d.tidal === 45 || d.tidal === 60) tidalSize = d.tidal; if (d.floor === 'arigato' || d.floor === 'nymane') floorLamp = d.floor; if (d.dim > 0) tidalDim = d.dim; if (d.kit >= 0 && d.kit < KIT.length) kitIx = d.kit; if (d.lamps) { for (const k in lampOn) lampOn[k] = !!d.lamps[k]; } else for (const k in lampOn) lampOn[k] = evening; }
   syncSit(); setLight(); syncCurt(); syncWood(); syncTv(); paintOnda(); syncTidal(); syncFloorLamp(); syncKit();
 };
@@ -1065,7 +1072,7 @@ const ED = (() => {
   const DEF = {
     tepih: ['Tepih Asko', 155, 210, 'rug'], sofa: ['Kauč Aire 110', 279, 220, 'floor', 0, [49, 117]], otok: ['Otok Aire 90', 150, 255, 'floor', 0, [45, 45]], stolic: ['Stolić Polygon', 148, 145, 'floor', 0, [36, 36]],
     lake: ['Komoda Lake 225', 28, 217.5, 'floor', 0, [27, 112.5]], tv: ['Televizor', 28, 255, 'surf'], knjige: ['Knjige', 28, 128, 'surf'], vaza: ['Vaza', 27, 161, 'surf'],
-    jastuk1: ['Jastuk', 289, 150, 'surf'], jastuk2: ['Jastuk', 290, 291, 'surf'], knjiga: ['Knjiga', 140, 138, 'surf'], zdjelica: ['Crna zdjelica', 165, 158, 'surf'],
+    jastuk1: ['Jastuk', 302, 156, 'surf'], jastuk2: ['Jastuk', 301, 283, 'surf'], knjiga: ['Knjiga', 140, 138, 'surf'], zdjelica: ['Crna zdjelica', 165, 158, 'surf'],
     shtef: ['Regal Shtef 03', 580, 295, 'floor', 0, null], dejsa: ['Lampa Dejsa', 581, 318, 'surf', 'dejsa'],
     stol: ['Stol Silhouette', 420, 480, 'floor', 0, [45, 80]], zdjela: ['Zdjela', 420, 480, 'surf'], podna: ['Podna lampa', 268, 350, 'floor', 'podna', [13, 13]], ok: ['Økensand', 30, 30, 'floor', 'ok', [24, 24]],
     onda1: ['Onda', 420, 445, 'ceil', 'onda'], onda2: ['Onda', 420, 515, 'ceil', 'onda'], tidal: ['Tidal', 150, 215, 'ceil', 'tidal']};
@@ -1075,7 +1082,7 @@ const ED = (() => {
     if (m.material === M.rug) return 'tepih'; if (Object.values(tvG).includes(m)) return 'tv'; if (m === nymG || m === ariG) return 'podna'; if (Object.values(tidalG).includes(m)) return 'tidal';
     if (inn(0, 0, 62, 62)) return 'ok'; if (inn(555, 230, 600, 360)) { const dj = Math.hypot(x - 581, y - 318) < 1.5 && z0 > 46 && hi[0] - lo[0] < 28 && (m.material === M.dejsa || m.material === M.dejsaB || z0 < 47 && hi[2] < 47.6) || m.userData.cord; return dj ? 'dejsa' : 'shtef'; }
     if (inn(0, 104, 57, 331)) return z0 > 51.2 && y < 146 ? 'knjige' : z0 > 51.2 && y < 186 ? 'vaza' : 'lake';
-    if (z0 > 38 && x > 268 && inn(268, 118, 312, 322) && hi[1] - lo[1] < 75 && hi[0] - lo[0] < 60) return y < 220 ? 'jastuk1' : 'jastuk2';
+    if (m.isMesh && m.material === M.cream && m.geometry.attributes.position.count === 1458 && inn(262, 110, 330, 330)) return y < 220 ? 'jastuk1' : 'jastuk2';
     if (inn(226, 100, 332, 340)) return 'sofa'; if (inn(100, 205, 200, 305)) return 'otok';
     if (inn(105, 105, 190, 186)) return z0 > 31.5 ? (y < 150 ? 'knjiga' : 'zdjelica') : 'stolic';
     const ch = m.isGroup ? chairSpots.findIndex(s => Math.hypot(m.position.x / S - s[0], -m.position.z / S - s[1]) < 2) : -1; if (ch >= 0) return 'stolica' + (ch + 1);
@@ -1346,7 +1353,7 @@ const ED = (() => {
 
   // ----- picking and dragging -----
   const app = $('app'), cv = renderer.domElement, ndc = new THREE.Vector2(), pl = new THREE.Plane(), hitP = new THREE.Vector3();
-  function ray(e) { const r = document.documentElement.classList.contains('rot'), W = r ? innerHeight : innerWidth, H1 = r ? innerWidth : innerHeight, x = r ? e.clientY : e.clientX, y = r ? innerWidth - e.clientX : e.clientY; ndc.set(x / W * 2 - 1, 1 - y / H1 * 2); const c = camera(); if (!plan) cam.updateMatrixWorld(); rc.setFromCamera(ndc, c); rc.near = 0; rc.far = 60; return [W, H1]; }
+  function ray(e) { const r = document.documentElement.classList.contains('rot'), W = r ? scrH() : innerWidth, H1 = r ? innerWidth : scrH(), x = r ? e.clientY : e.clientX, y = r ? innerWidth - e.clientX : e.clientY; ndc.set(x / W * 2 - 1, 1 - y / H1 * 2); const c = camera(); if (!plan) cam.updateMatrixWorld(); rc.setFromCamera(ndc, c); rc.near = 0; rc.far = 60; return [W, H1]; }
   function pick(e, only) { ray(e); if (plan) { const q = rc.intersectObjects(rings.children, false)[0]; if (q && (!only || q.object.userData.ringOf === only)) return {it: q.object.userData.ringOf, p: q.point}; } const obj = []; (only ? [only] : items).forEach(i => { if (i.on) eachMesh(i, m => { if (shown(m, i.g) && !(plan && i.plane === 'ceil')) obj.push(m); }); }); if (!plan && !only) scene.children.forEach(m => { if (m.isMesh && (m.material === M.wall || m.material === M.ceil)) obj.push(m); });
     const h = rc.intersectObjects(obj, false).find(q => !plan || q.point.y < clip.constant); if (!h) { if (only) { const b = new THREE.Box3().setFromObject(only.inner), p = rc.ray.intersectBox(b, hitP); return p ? {it: only, p: p.clone(), box: true} : null; } return null; } let o = h.object; while (o && !o.userData.item) o = o.parent; return o ? {it: o.userData.item, p: h.point} : null; }
   const hold2 = e => { try { cv.setPointerCapture(e.pointerId); } catch (x) {} };
@@ -1364,7 +1371,7 @@ const ED = (() => {
     if (pan && pan.pinch && pts.size > 1) { const [a, b] = [...pts.values()]; pv.w = Math.max(150, Math.min(2200, pan.w * pan.pinch / Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])))); draw(); return; }
     if (tap && tap.id === e.pointerId && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 7) tap = null;
     if (dr && dr.id === e.pointerId) { e.stopPropagation(); if (tap) return; if (dr.pic) { picDrag(e); return; } lvMsg = ''; if (rackDrag(e)) { dr.moved = dr.on = true; draw(); info(); return; } dr.on = false; const p = planePt(e, dr.y); if (!p) return; if (sel.plane === 'surf') sel.z = dr.z; go(sel, p[0] + dr.ox, p[1] + dr.oy, dr.rd); dr.moved = true; return; }
-    if (pan && pan.id === e.pointerId) { e.stopPropagation(); const [dx, dy] = toPage(e.clientX - pan.x, e.clientY - pan.y), W = document.documentElement.classList.contains('rot') ? innerHeight : innerWidth, k = pv.w / W; pv.x = Math.max(-100, Math.min(1150, pv.x - dx * k)); pv.y = Math.max(-100, Math.min(680, pv.y + dy * k)); pan.x = e.clientX; pan.y = e.clientY; } }, true);
+    if (pan && pan.id === e.pointerId) { e.stopPropagation(); const [dx, dy] = toPage(e.clientX - pan.x, e.clientY - pan.y), W = document.documentElement.classList.contains('rot') ? scrH() : innerWidth, k = pv.w / W; pv.x = Math.max(-100, Math.min(1150, pv.x - dx * k)); pv.y = Math.max(-100, Math.min(680, pv.y + dy * k)); pan.x = e.clientX; pan.y = e.clientY; } }, true);
   const up = e => { if (!on) return; pts.delete(e.pointerId); if (dr && dr.id === e.pointerId) { const d = dr; dr = null; if (d.moved) { undo.push(d.was); if (undo.length > 60) undo.shift(); if (sel.plane === 'surf' && !d.on) { land(sel); place(sel); } refresh(); draw(); info(); } }
     if (pan && (pan.id === e.pointerId || pan.pinch)) pan = null; if (tap && tap.id === e.pointerId) { if (e.type === 'pointerup' && performance.now() - tap.t < 600) { const h = pick(e); select(h && h.it); } tap = null; } };
   app.addEventListener('pointerup', up, true); app.addEventListener('pointercancel', up, true); cv.addEventListener('wheel', e => { if (on && plan) { pv.w = Math.max(150, Math.min(2200, pv.w * Math.exp(e.deltaY * .001))); e.preventDefault(); } }, {passive: false});
@@ -1429,7 +1436,7 @@ function frame(t) {
   camZ += (st.z - camZ) * Math.min(1, dt * 10);
   cam.position.set(st.x * S, (camZ + st.eye) * S, -st.y * S);
   cam.rotation.y = (st.yaw - 90) * Math.PI / 180; cam.rotation.x = st.pitch * Math.PI / 180;
-  renderer.render(scene, ED.camera());
+  renderer.render(scene, ED.camera()); edgeTint(t);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
