@@ -79,3 +79,5 @@ Mjere namještaja su iz tehničkih listova i modela proizvođača (OBJ, SKP i DW
 Lokalno se pokreće tako da se u mapi repozitorija pokrene web poslužitelj, npr. `python3 -m http.server`, pa se otvori `http://localhost:8000`. Stranica mora ići preko poslužitelja jer se podaci učitavaju preko `fetch`, pa ne radi kad se `index.html` otvori izravno kao datoteka.
 
 Modeli namještaja izvedeni su iz datoteka proizvođača (Prostoria, Calligaris) i ovdje su samo za osobnu uporabu.
+
+Na mobitelu su svi gumbi u izborniku **☰** gore lijevo. Zatvori se sam kad nešto odabereš ili dodirneš sobu.

@@ -56,9 +56,10 @@ html.rot #views,#x{flex-wrap:wrap;overflow:visible} html.rot #top h1{display:non
 #load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--chip);padding:12px 18px;border-radius:14px;font-weight:600;z-index:4}
 </style>
 <div id="top">
+  <button id="bMenu" aria-label="Izbornik" aria-expanded="false">☰</button>
   <h1>Moj stan · šetnja</h1>
   <div class="row" id="views"></div>
-  <div class="row">
+  <div class="row" id="mainRow">
     <button id="bLight">Večer</button>
     <button id="bEdit" disabled>Uredi</button>
     <button id="bSit">Sjedni</button>
@@ -90,6 +91,20 @@ html.rot #views,#x{flex-wrap:wrap;overflow:visible} html.rot #top h1{display:non
     <button data-lamp="none">Ništa</button>
   </div>
 </div>
+<style>
+#bMenu{pointer-events:auto;width:44px;min-height:44px!important;padding:0!important;font-size:19px!important;background:rgba(255,255,255,.62);flex:none}
+html.menu #bMenu{background:var(--ink);color:#fff}
+html:not(.menu) #top>:not(#bMenu){display:none!important}
+html.menu.sub #top>h1,html.menu.sub #views,html.menu.sub #mainRow{display:none}
+html.menu.touch #optRow,html.menu.touch #lampRow{flex:1 1 0;flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}html.touch #optRow::-webkit-scrollbar,html.touch #lampRow::-webkit-scrollbar{display:none}html.touch #optRow>*,html.touch #lampRow>*{flex:0 0 auto}
+html:not(.touch) #bMenu{display:none}
+html.touch #joy{width:92px!important;height:92px!important;opacity:.5;background:rgba(255,255,255,.16);box-shadow:none;transition:opacity .25s}html.touch #joy.act{opacity:1}
+html.touch #knob{left:26px!important;top:26px!important;width:36px!important;height:36px!important;box-shadow:none}
+html.menu.touch #top h1{width:auto;margin:0 0 0 4px;flex:1 1 0}html.rot.menu.touch #views{width:auto;flex:0 0 calc(100% - 60px)}
+@media (max-height:500px){html.menu.touch #views{width:auto;flex:0 0 calc(100% - 60px)}#edit{width:min(410px,50vw)!important}}html.rot #edit{width:400px!important}
+html.edit #edQuit{background:var(--ink);color:#fff;margin-left:auto}
+#info{cursor:pointer}
+</style>
 <div id="joy"><div id="knob"></div></div>
 <style>
 #edit{display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:5;background:rgba(255,255,255,.93);border-radius:18px;padding:10px 12px;box-shadow:0 4px 22px rgba(0,0,0,.2);max-width:560px;margin:0 auto}
@@ -114,9 +129,9 @@ html.rot #edit{left:auto;right:10px;width:350px;margin:0}html.rot.edit #joy{bott
     <button id="edL" aria-label="Pomakni 1 cm lijevo">←</button><button id="edU" aria-label="Pomakni 1 cm naprijed">↑</button><button id="edDn" aria-label="Pomakni 1 cm natrag">↓</button><button id="edR" aria-label="Pomakni 1 cm desno">→</button>
     <button id="edCopy">Kopiraj</button><button id="edDel">Ukloni</button><button id="edOk">U redu</button>
   </div>
-  <div class="bar" id="edMain"><button id="edNew">+ Dodaj</button><button id="edPlan">Tlocrt</button><button id="edFloor">Donja etaža</button><button id="edUndo">Poništi</button><button id="edReset">Vrati sve</button></div>
+  <div class="bar" id="edMain"><button id="edNew">+ Dodaj</button><button id="edPlan">Tlocrt</button><button id="edFloor">Donja etaža</button><button id="edUndo">Poništi</button><button id="edReset">Vrati sve</button><button id="edQuit">Gotovo</button></div>
 </div>
-<div id="hint">Lijevo: joystick za hodanje · Desno: povuci prstom za gledanje<br>Računalo: WASD / strelice + povuci mišem</div>
+<div id="hint"></div>
 <div id="load">Učitavam stan…</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <div id="info" style="display:none;position:fixed;left:12px;right:12px;bottom:12px;max-width:440px;max-height:55vh;overflow:auto;background:rgba(255,255,255,.94);color:#222;border-radius:14px;padding:14px 16px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:20">
@@ -957,7 +972,7 @@ document.getElementById('bLamps').onclick = () => openPanel('lampRow');
 document.getElementById('bOpts').onclick = () => openPanel('optRow');
 renderer.domElement.addEventListener('pointerdown', () => openPanel(null));
 document.getElementById('joy').addEventListener('pointerdown', () => openPanel(null));
-setTimeout(() => { const h = document.getElementById('hint'); if (h && innerWidth < 700) h.style.display = 'none'; }, 7000);
+setTimeout(() => { const h = document.getElementById('hint'); if (h) h.style.display = 'none'; }, 7000);
 document.getElementById('tidalDim').oninput = e => { tidalDim = e.target.value / 100; lampOn.tidal = true; setLight(); };
 document.querySelectorAll('#lampRow button[data-lamp]').forEach(b => b.onclick = () => { const k = b.dataset.lamp;
   if (k === 'all' || k === 'none') for (const q in lampOn) lampOn[q] = k === 'all'; else lampOn[k] = !lampOn[k]; setLight(); });
@@ -1002,11 +1017,20 @@ function tryMove(dx, dy) {
   const z = surfZ(st.x, st.y, st.z); if (z !== null) st.z = z;
 }
 
+// the menu: open on a computer, folded on a phone, where it folds again after a choice or when the room is touched
+{ const H = document.documentElement, touch = matchMedia('(pointer:coarse)').matches, mb = document.getElementById('bMenu'), $m = id => document.getElementById(id);
+  const menu = v => { if (!touch) v = true; H.classList.toggle('menu', v); if (!v) { openPanel(null); H.classList.remove('sub'); } mb.textContent = v ? '✕' : '☰'; mb.setAttribute('aria-expanded', v); };
+  H.classList.toggle('touch', touch); menu(!touch); mb.onclick = () => { $m('info').style.display = 'none'; menu(!H.classList.contains('menu')); };
+  $m('hint').innerHTML = touch ? '☰ izbornik · kružić za hodanje · povuci za gledanje' : 'WASD ili strelice za hodanje · povuci mišem za gledanje';
+  $m('info').addEventListener('click', () => { $m('info').style.display = 'none'; });
+  if (touch) { $m('views').addEventListener('click', e => { if (e.target.closest('button')) menu(false); }); for (const id of ['bLight', 'bEdit', 'bSit', 'bInfo', 'bFull']) $m(id).addEventListener('click', () => menu(false)); for (const id of ['bLamps', 'bOpts']) $m(id).addEventListener('click', () => H.classList.add('sub'));
+    renderer.domElement.addEventListener('pointerdown', () => { if (H.classList.contains('menu')) menu(false); }); $m('joy').addEventListener('pointerdown', () => { menu(false); $m('joy').classList.add('act'); }); for (const t of ['pointerup', 'pointercancel']) $m('joy').addEventListener(t, () => $m('joy').classList.remove('act')); }
+  $m('edQuit').onclick = () => $m('bEdit').click(); }
 // joystick
 const joy = document.getElementById('joy'), knob = document.getElementById('knob');
 let jx = 0, jy = 0, jid = null;
 function toPage(dx, dy) { return document.documentElement.classList.contains('rot') ? [dy, -dx] : [dx, dy]; }
-function joyMove(e) { const r = joy.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let [dx, dy] = toPage(e.clientX - cx, e.clientY - cy); const d = Math.hypot(dx, dy), m = 46; if (d > m) { dx *= m / d; dy *= m / d; } knob.style.transform = `translate(${dx}px,${dy}px)`; jx = dx / m; jy = -dy / m; }
+function joyMove(e) { const r = joy.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let [dx, dy] = toPage(e.clientX - cx, e.clientY - cy); const d = Math.hypot(dx, dy), m = Math.min(46, r.width * .42); if (d > m) { dx *= m / d; dy *= m / d; } knob.style.transform = `translate(${dx}px,${dy}px)`; jx = dx / m; jy = -dy / m; }
 joy.addEventListener('pointerdown', e => { jid = e.pointerId; joy.setPointerCapture(jid); joyMove(e); e.preventDefault(); });
 joy.addEventListener('pointermove', e => { if (e.pointerId === jid) joyMove(e); });
 const joyEnd = e => { if (e.pointerId !== jid) return; jid = null; jx = jy = 0; knob.style.transform = ''; };
