@@ -40,7 +40,7 @@ Kut uz kuhinjski prozor ima kamen do stropa, policu od tamnog hrasta u obliku sl
 - boja lampi Onda
 - drvo: natural oak / european walnut
 - gornji kuhinjski elementi: greige / hrast / orah
-- gornji elementi uz prozor: 50 + 45 + 45 cm u osi ploče za kuhanje / četiri od 37,5 cm
+- gornji elementi uz prozor: 50 + 45 + 45 cm u osi ploče za kuhanje / četiri od 37,5 cm; iznad sudopera su dva od 47,5 cm
 - zavjese
 
 Postavke se pamte na uređaju (lokalno u pregledniku).
