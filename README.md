@@ -31,7 +31,7 @@ Na Androidu otvori link u Chromeu, otvori izbornik **⋮** i odaberi **Dodaj na 
 - podna lampa uz kauč
 - Økensand (kut)
 
-Kut uz kuhinjski prozor ima kamen do stropa, policu od tamnog hrasta s LED trakom na 150 cm i mjesto za aparat za kavu. U **Uredi** se polica s aparatom može ukloniti.
+Kut uz kuhinjski prozor ima kamen do stropa, policu od tamnog hrasta u obliku slova L s LED trakom na 150 cm i mjesto za aparat za kavu. U **Uredi** se polica s aparatom može ukloniti.
 
 **Opcije ▾** sadrži izbore:
 - Tidal 60 / 45
@@ -40,6 +40,7 @@ Kut uz kuhinjski prozor ima kamen do stropa, policu od tamnog hrasta s LED trako
 - boja lampi Onda
 - drvo: natural oak / european walnut
 - gornji kuhinjski elementi: greige / hrast / orah
+- gornji elementi uz prozor: tri od oko 41 cm (šira niša) / četiri od 37,5 cm
 - zavjese
 
 Postavke se pamte na uređaju (lokalno u pregledniku).
