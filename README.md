@@ -37,6 +37,7 @@ Na Androidu otvori link u Chromeu, otvori izbornik **⋮** i odaberi **Dodaj na 
 - TV 55" / 65"
 - boja lampi Onda
 - drvo: natural oak / european walnut
+- kut uz kuhinjski prozor: kamen do stropa, polica od tamnog hrasta s LED trakom na 150 cm i mjesto za aparat za kavu (u **Uredi** se može ukloniti)
 - gornji kuhinjski elementi: greige / hrast / orah
 - zavjese
 
