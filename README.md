@@ -33,7 +33,7 @@ Na Androidu otvori link u Chromeu, otvori izbornik **⋮** i odaberi **Dodaj na 
 
 Kut uz kuhinjski prozor ima kamen do stropa, policu od tamnog hrasta u obliku slova L s LED trakom na 150 cm i mjesto za aparat za kavu. U **Uredi** se polica s aparatom može ukloniti.
 
-U kuhinji **dodirni ladicu, vrata ili uređaj** da se otvori (na računalu klik ili tipka E). **Opcije → Kuhinja: otvori sve** otvara što se može istodobno otvoriti bez sudara. Okovi su Blum: LEGRABOX, CLIP top BLUMOTION, AVENTOS HK top i SPACE TWIN.
+U kuhinji **dodirni ladicu, vrata ili uređaj** da se otvori (na računalu klik ili tipka E). **Opcije → Kuhinja: otvori sve** otvara što se može istodobno otvoriti bez sudara. Okovi su Blum: LEGRABOX, CLIP top BLUMOTION, AVENTOS HK top i SPACE TWIN. Raspored: tri ladice od 104 cm i izvlačni element od 26 cm, indukcija od 60 cm na osi ladica, jedna široka ladica ispod sudopera i otvorena kamena niša ispod elementa s bojlerom.
 
 **Opcije ▾** sadrži izbore:
 - Tidal 60 / 45
@@ -42,7 +42,6 @@ U kuhinji **dodirni ladicu, vrata ili uređaj** da se otvori (na računalu klik 
 - boja lampi Onda
 - drvo: natural oak / european walnut
 - gornji kuhinjski elementi: greige / hrast / orah
-- fronte gore: podizanje (50 + 90 cm iznad ploče za kuhanje, 95 cm iznad sudopera) / vrata / mješovito
 - zavjese
 
 Postavke se pamte na uređaju (lokalno u pregledniku).
