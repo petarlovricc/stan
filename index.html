@@ -147,7 +147,7 @@ html.rot #edit{left:auto;right:10px;width:350px;margin:0}html.rot.edit #joy{bott
 <li><b>Bijele lanene zavjese</b> do poda na svim prozorima: raspršuju danje svjetlo i smiruju velike staklene plohe.</li>
 <li><b>Bez Polygon fotelje</b> (tvoja odluka): u kutu između prozora i balkonskih vrata stoji <b>IKEA Økensand</b> podna lampa (154 cm, plisirano bijelo sjenilo, noge od bukve).</li>
 <li><b>Dekor</b>: knjige i visoka vaza s granama na lijevom kraju Lakea (ne zaklanjaju ekran), knjiga i crna zdjelica na stoliću, niska keramička zdjela na stolu.</li>
-<li><b>Podna lampa uz kauč: Grupa Arigato, crna</b> (tvoj izbor; gumbom <b>Podna</b> usporedi s IKEA Nymåne): klobuk šalje svjetlo prema dolje, na kraj kauča gdje se čita, a crna se ponavlja na Ondi i nogama Lakea.</li>
+<li><b>Podna lampa uz kauč: IKEA PS 2026, tamnocrvena</b> (39,99 €, žarulja GU10 posebno). Gumbom <b>Podna</b> usporedi s Grupa Arigato i IKEA Nymåne. Sjenilo Ø16 daje uzak snop za čitanje. Nacrtana je savijena kao na slici, visoka 130 cm; 182 cm ima kad se ruka i glava isprave prema gore.</li>
 <li><b>Gornji kuhinjski elementi u greigeu</b>, kao i donji: kuhinja se stopi sa zidom, a tamno drvo ostaje na Lakeu, Adumi i stolu. Gumbom <b>Kuhinja gore</b> usporedi s hrastom i orahom.</li>
 <li><b>Regal Kave Home Aduma</b>, tamni hrast, 100 × 40 × 65,5 cm, sa slikom 70 × 100 cm iznad i fikusom uz prozor.</li>
 <li><b>Tidal na dimmeru</b>: navečer ga spusti na 20–40 %, a puno svjetlo samo kad treba.</li>
@@ -555,7 +555,7 @@ if (VARIANT === 'aire') { for (const bx of [box(105, 110, 29, 195, 200, 33, M.oa
 const tableRects = {poly: [112, 109, 184, 181], aire: [105, 110, 195, 200]};
 // Polygon armchair removed in the architect's version: the olive tree takes that corner
 // IKEA NYMÅNE floor lamp with 3 spots, anthracite (H 160, base Ø25): one reading spot onto the sofa corner, one washing the ceiling, one onto the coffee table
-const nymG = new THREE.Group(), ariG = new THREE.Group(); furn.add(nymG, ariG);
+const nymG = new THREE.Group(), ariG = new THREE.Group(), psG = new THREE.Group(); furn.add(nymG, ariG, psG);
 const P3 = (x, y, z) => new THREE.Vector3(x * S, z * S, -y * S);
 M.anth = mat('#2b2c2e', {roughness: 0.55, metalness: 0.3});
 M.lens = new THREE.MeshStandardMaterial({color: C('#e8e6e0'), emissive: C('#ffe4c0'), emissiveIntensity: 0, roughness: 0.3});
@@ -597,8 +597,27 @@ obst.push([255, 337, 281, 363]);
   window.__ariShade = [sx, sy, top - 9 - 4];
 }
 const ari = new THREE.SpotLight(C('#ffcf94'), 0, 6, Math.PI / 3, 0.65, 2); ari.position.copy(P3(...window.__ariShade)); ari.target.position.copy(P3(window.__ariShade[0], window.__ariShade[1], 0)); scene.add(ari, ari.target);
-let floorLamp = 'arigato';
-function syncFloorLamp() { nymG.visible = floorLamp === 'nymane'; ariG.visible = floorLamp === 'arigato'; const b = document.getElementById('bFloor'); if (b) b.textContent = 'Podna: ' + (floorLamp === 'nymane' ? 'Nymåne' : 'Arigato'); setLight(); }
+// IKEA PS 2026 floor lamp, dark red (base Ø28, shade Ø16). The 182 cm on the label is the lamp with arm and head turned straight up;
+// from the product photo the post is 128.5, the arm 37.7 and the head 15.8 (together 182), so bent over for reading it stands 130 cm high with the shade opening at 112.7
+const PS = {x: 270, y: 351, dx: .41, dy: -.912, H: 128.5, L: 37.7, R: 1.35};
+PS.sx = PS.x + PS.dx * PS.L; PS.sy = PS.y + PS.dy * PS.L;
+function psLamp() {                      // built after the light bake: it takes its light from the probes
+  const red = Object.assign(new THREE.MeshStandardMaterial({color: C('#541f2a'), roughness: .24, metalness: .1}), {onBeforeCompile: bakeHook}), white = Object.assign(new THREE.MeshStandardMaterial({color: C('#f3f1ec'), roughness: .5, side: THREE.DoubleSide, emissive: C('#ffe9cc'), emissiveIntensity: 0}), {onBeforeCompile: bakeHook}), bulb = new THREE.MeshStandardMaterial({color: C('#f4f1ea'), roughness: .3, emissive: C('#ffe6c4'), emissiveIntensity: 0, onBeforeCompile: bakeHook}); M.psIn = white; M.psBulb = bulb;
+  const {x, y, dx, dy, H: h0, L, R} = PS, W = (a, b, z) => [(x + dx * a - dy * b) * S, z * S, -(y + dy * a + dx * b) * S];   // a along the arm, b across it
+  // round tube whose ends are cut at 45 degrees, like the turning joints of the lamp
+  const tube = (dir, from, to, a0, z0, n) => { const N = 28, P = [], Q = [], I = []; for (let j = 0; j <= n; j++) for (let i = 0; i <= N; i++) { const t = i / N * Math.PI * 2, c = Math.cos(t), e = Math.sin(t), lo = from(R * c), hi = to(R * c), w = lo + (hi - lo) * j / n; if (dir === 'z') { P.push(...W(a0 + R * c, R * e, w)); Q.push(dx * c - dy * e, 0, -(dy * c + dx * e)); } else { P.push(...W(w, R * e, z0 + R * c)); Q.push(-dy * e, c, -dx * e); } }
+    for (let j = 0; j < n; j++) for (let i = 0; i < N; i++) { const k = j * (N + 1) + i; I.push(k, k + 1, k + N + 1, k + 1, k + N + 2, k + N + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Q, 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setIndex(I);
+    { const a = new THREE.Vector3().fromBufferAttribute(g.attributes.position, I[0]), b = new THREE.Vector3().fromBufferAttribute(g.attributes.position, I[1]).sub(a), c = new THREE.Vector3().fromBufferAttribute(g.attributes.position, I[2]).sub(a); if (b.cross(c).dot(new THREE.Vector3().fromBufferAttribute(g.attributes.normal, I[0])) < 0) for (let i = 0; i < I.length; i += 3) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]]; g.setIndex(I); }
+    const m = new THREE.Mesh(g, red); m.castShadow = m.receiveShadow = true; psG.add(m); };
+  tube('z', () => 11.6, q => h0 - q, 0, 0, 14); tube('a', q => -q, q => L + q, 0, h0, 8); tube('z', () => h0 - 4.4, q => h0 + q, L, 0, 2);
+  const c0 = psG.children.length; lathe(x, y, 0, [[0, 0], [13.7, 0], [14, .35], [13.85, .8], [8.4, 4.4], [3.2, 7.9], [2.2, 8.8], [1.65, 10], [1.37, 11.8]], red, psG, 72);
+  lathe(PS.sx, PS.sy, h0 - 15.8, [[8, 0], [2.3, 9.9], [1.7, 10.8], [1.36, 12]], red, psG, 64); lathe(PS.sx, PS.sy, h0 - 15.8, [[7.98, -.02], [7.72, .1], [2.1, 9.7], [0, 9.8]], white, psG, 64); lathe(PS.sx, PS.sy, h0 - 15.8, [[2.5, 9], [2.5, 4.6], [2.3, 4.2], [0, 4.1]], bulb, psG, 32);
+  for (const z of [11.7, 69.4]) lathe(x, y, z, [[1.36, 0], [1.375, .03], [1.375, .1], [1.36, .13]], M.ariBlack, psG, 28);
+  psG.traverse(m => { m.userData.noBake = true; }); psG.children.slice(c0).forEach(m => { m.castShadow = true; });
+}
+const LAMPE = [['ps', 'IKEA PS 2026'], ['arigato', 'Arigato'], ['nymane', 'Nymåne']];
+let floorLamp = 'ps';
+function syncFloorLamp() { nymG.visible = floorLamp === 'nymane'; ariG.visible = floorLamp === 'arigato'; psG.visible = floorLamp === 'ps'; const b = document.getElementById('bFloor'); if (b) b.textContent = 'Podna: ' + LAMPE.find(l => l[0] === floorLamp)[1]; const a = floorLamp === 'ps' ? [PS.sx, PS.sy, 116] : window.__ariShade; ari.position.copy(P3(...a)); ari.target.position.copy(P3(a[0], a[1], 0)); setLight(); }
 
 // dining: Silhouette + Oleandro
 // Silhouette table: real Calligaris geometry (data.json silTop / silFrame)
@@ -763,8 +782,8 @@ function setLight() {
   tidalIn.forEach(d => { d.visible = on.tidal; }); M.tidalIn.color.setRGB(1, .87, .69).multiplyScalar(.12 + 1. * tl);
   document.getElementById('dimVal').textContent = Math.round(tidalDim * 100) + '%'; document.getElementById('tidalDim').value = Math.round(tidalDim * 100);
   ondaLights.forEach(l => l.intensity = on.onda ? 0.9 * warm : 0); M.onda.emissiveIntensity = on.onda ? 0.35 : 0;
-  const ar = on.podna && floorLamp === 'arigato', ny = on.podna && floorLamp === 'nymane';
-  ari.intensity = ar ? 2.2 * warm : 0; M.ariIn.emissiveIntensity = ar ? 1.4 : 0;
+  const ps = on.podna && floorLamp === 'ps', ar = on.podna && floorLamp === 'arigato', ny = on.podna && floorLamp === 'nymane';
+  ari.intensity = ar || ps ? 2.2 * warm : 0; if (M.psIn) { M.psIn.emissiveIntensity = ps ? 1.1 : 0; M.psBulb.emissiveIntensity = ps ? 3 : 0; } M.ariIn.emissiveIntensity = ar ? 1.4 : 0;
   nymSpots.forEach(l => l.intensity = ny ? 1.6 * warm : 0); M.lens.emissiveIntensity = ny ? 2.2 : 0;
   lowLights.forEach(l => l.intensity = evening ? 0.7 : 0.12); M.lowLed.emissiveIntensity = evening ? 2 : 0.2;
   kitLight.intensity = on.kuhinja ? 1.3 * warm : 0; M.kLed.emissiveIntensity = on.kuhinja ? 2.4 : 0; nicheGlow.forEach(m => { m.visible = !!on.kuhinja && nicheOn; m.material.opacity = evening ? .34 : .3; });
@@ -889,7 +908,7 @@ fetch('data.json').then(r => r.json()).then(d => {
     .concat([[[-40, 580], [240, 580], [240, 620], [-40, 620]], [[-40, 180], [0, 180], [0, 360], [241, 360], [241, 480], [231, 480], [231, 380], [0, 380], [-40, 380]]]);
   d.walls = d.walls.map(p => { const i = p.findIndex(([x, y]) => Math.abs(x - 601.1) < .3 && Math.abs(y - 580) < .5); if (i < 0 || p.length < 12) return p; const q = p.slice(); q.splice(i, 2); q[i - 1] = [804, 620]; return q; });
   d.walls.forEach(p => { prism(p, 0, H, M.wall); wallPolys.push(p); }); wallPolys.push([[601, 580], [804, 580], [804, 620], [601, 620]]);
-  (window.__bakeExport ? window.__bakeExport({THREE, scene, M, S, bakeMeshes, lightUV, furn, kitchenG}) : applyBake().catch(e => console.warn('bake', e)).then(ED.start).catch(e => console.warn('raspored', e)).then(offLoad));
+  (window.__bakeExport ? window.__bakeExport({THREE, scene, M, S, bakeMeshes, lightUV, furn, kitchenG}) : applyBake().catch(e => console.warn('bake', e)).then(() => { if (!psG.children.length) psLamp(); syncFloorLamp(); }).then(ED.start).catch(e => console.warn('raspored', e)).then(offLoad));
   if (window.__bakeExport) offLoad(); else setTimeout(offLoad, 12000);
 }).catch(() => { document.getElementById('load').textContent = 'Kauč se nije učitao, osvježi stranicu.'; });
 
@@ -1022,7 +1041,7 @@ async function applyBake() {
       g.setAttribute('luv', new THREE.BufferAttribute(L, 2)); const face = new THREE.Mesh(g, M.kUpper); face.receiveShadow = true; face.userData.hob = h; face.userData.key = fk; kitchenG.add(face); kutV[1].push(face); } } }
   kitchen12(part, span);
   KO.prep(); syncKut();
-  bkU.bkOn.value = 1; hookAll(); ED.split(); const inItem = m => { let p = m; while (p) { if (p.userData.item) return true; p = p.parent; } return false; };
+  bkU.bkOn.value = 1; hookAll(); psLamp(); ED.split(); const inItem = m => { let p = m; while (p) { if (p.userData.item) return true; p = p.parent; } return false; };
   // the flat never changes: merge the static flat pieces per material (few draw calls) and draw the sun's shadow map only when something is switched
   const by = new Map(), tog = new Set(Object.values(tvG)); for (const m of list) { if (!m.userData.flat || tog.has(m.parent) || m.userData.var || !m.visible || inItem(m)) continue; const k = m.material.uuid + m.castShadow; if (!by.has(k)) by.set(k, []); by.get(k).push(m); }
   for (const ms of by.values()) { if (ms.length < 2) continue; let n = 0; ms.forEach(m => n += m.geometry.attributes.position.count); const P = new Float32Array(n * 3), Q = new Float32Array(n * 3), U = new Float32Array(n * 2), Lv = new Float32Array(n * 2), v = new THREE.Vector3(), nm = new THREE.Matrix3(); let o = 0;
@@ -1070,7 +1089,7 @@ document.getElementById('bWood').onclick = () => { wood = wood === 'oak' ? 'waln
 function syncTv() { for (const k in tvG) tvG[k].visible = +k === tvSize; document.getElementById('bTv').textContent = 'TV: ' + TVS[tvSize].label; }
 document.getElementById('bInfo').onclick = () => { const p = document.getElementById('info'); p.style.display = p.style.display === 'none' ? 'block' : 'none'; };
 document.getElementById('bTidal').onclick = () => { tidalSize = tidalSize === 60 ? 45 : 60; syncTidal(); ED.sync(); };
-document.getElementById('bFloor').onclick = () => { floorLamp = floorLamp === 'arigato' ? 'nymane' : 'arigato'; syncFloorLamp(); ED.sync(); };
+document.getElementById('bFloor').onclick = () => { floorLamp = LAMPE[(LAMPE.findIndex(l => l[0] === floorLamp) + 1) % LAMPE.length][0]; syncFloorLamp(); ED.sync(); };
 document.getElementById('bTv').onclick = () => { tvSize = tvSize === 55 ? 65 : 55; syncTv(); ED.sync(); };
 document.getElementById('bPic').onclick = () => ED.wallArt();
 document.getElementById('bShelf').onclick = () => ED.wallShelf((ED.wallNo() + 1) % 4);
@@ -1162,8 +1181,8 @@ const snap = () => ({x: st.x, y: st.y, z: st.z, yaw: st.yaw, pitch: st.pitch, si
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(snap())); } catch (e) {} };
 setInterval(save, 3000); addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 const boot = d => {
-  try { const iz = +localStorage.getItem('stan-izbor') || 0; if (iz < 4) { if (d && typeof d.x === 'number') d = {...d, onda: 0, ...(iz < 3 ? {floor: 'arigato', kit: 2} : {})}; ondaIx = 0; if (iz < 3) { floorLamp = 'arigato'; kitIx = 2; } localStorage.setItem('stan-izbor', '4'); } } catch (e) {}
-  if (d && typeof d.x === 'number') { Object.assign(st, {x: d.x, y: d.y, yaw: d.yaw, pitch: d.pitch, sit: !!d.sit, z: typeof d.z === 'number' ? d.z : 0}); camZ = st.z; evening = !!d.evening; if (d.curt === false) curtains.visible = false; if (d.wood) wood = d.wood; if (d.tv === 55 || d.tv === 65) tvSize = d.tv; if (d.onda >= 0 && d.onda < ONDA.length) ondaIx = d.onda; if (d.tidal === 45 || d.tidal === 60) tidalSize = d.tidal; if (d.floor === 'arigato' || d.floor === 'nymane') floorLamp = d.floor; if (d.dim > 0) tidalDim = d.dim; if (d.kit >= 0 && d.kit < KIT.length) kitIx = d.kit; if (d.lamps) { for (const k in lampOn) lampOn[k] = !!d.lamps[k]; } else for (const k in lampOn) lampOn[k] = evening; }
+  try { const iz = +localStorage.getItem('stan-izbor') || 0; if (iz < 4) { if (d && typeof d.x === 'number') d = {...d, onda: 0, ...(iz < 3 ? {floor: 'arigato', kit: 2} : {})}; ondaIx = 0; if (iz < 3) { floorLamp = 'arigato'; kitIx = 2; } } if (iz < 5) { floorLamp = 'ps'; if (d) d.floor = 'ps'; localStorage.setItem('stan-izbor', '5'); } } catch (e) {}
+  if (d && typeof d.x === 'number') { Object.assign(st, {x: d.x, y: d.y, yaw: d.yaw, pitch: d.pitch, sit: !!d.sit, z: typeof d.z === 'number' ? d.z : 0}); camZ = st.z; evening = !!d.evening; if (d.curt === false) curtains.visible = false; if (d.wood) wood = d.wood; if (d.tv === 55 || d.tv === 65) tvSize = d.tv; if (d.onda >= 0 && d.onda < ONDA.length) ondaIx = d.onda; if (d.tidal === 45 || d.tidal === 60) tidalSize = d.tidal; if (LAMPE.some(l => l[0] === d.floor)) floorLamp = d.floor; if (d.dim > 0) tidalDim = d.dim; if (d.kit >= 0 && d.kit < KIT.length) kitIx = d.kit; if (d.lamps) { for (const k in lampOn) lampOn[k] = !!d.lamps[k]; } else for (const k in lampOn) lampOn[k] = evening; }
   syncSit(); setLight(); syncCurt(); syncWood(); syncTv(); paintOnda(); syncTidal(); syncFloorLamp(); syncKit();
 };
 let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
@@ -1191,7 +1210,7 @@ const ED = (() => {
   chairSpots.forEach((c, i) => { DEF['stolica' + (i + 1)] = ['Stolica Oleandro', c[0], c[1], 'floor', 0, [24, 24]]; });
   const whose = (m, c, lo, hi) => {      // which piece does a mesh or group belong to (centre and extents in plan cm)
     const [x, y] = c, z0 = lo[2], inn = (a, b, d, e) => x > a && x < d && y > b && y < e;
-    if (m.material === M.rug) return 'tepih'; if (Object.values(tvG).includes(m)) return 'tv'; if (m === nymG || m === ariG) return 'podna'; if (Object.values(tidalG).includes(m)) return 'tidal';
+    if (m.material === M.rug) return 'tepih'; if (Object.values(tvG).includes(m)) return 'tv'; if (m === nymG || m === ariG || m === psG) return 'podna'; if (Object.values(tidalG).includes(m)) return 'tidal';
     if (inn(0, 0, 62, 62)) return 'ok'; if (inn(555, 230, 600, 360)) { const dj = Math.hypot(x - 581, y - 318) < 1.5 && z0 > 46 && hi[0] - lo[0] < 28 && (m.material === M.dejsa || m.material === M.dejsaB || z0 < 47 && hi[2] < 47.6) || m.userData.cord; return dj ? 'dejsa' : 'shtef'; }
     if (inn(0, 104, 57, 331)) return z0 > 51.2 && y < 146 ? 'knjige' : z0 > 51.2 && y < 186 ? 'vaza' : 'lake';
     if (m.isMesh && m.material === M.cream && m.geometry.attributes.position.count === 1458 && inn(262, 110, 330, 330)) return y < 220 ? 'jastuk1' : 'jastuk2';
@@ -1284,13 +1303,14 @@ const ED = (() => {
   // ----- lamps that left their place shine in real time -----
   const LAMP = {podna: {z: 150, I: .75, c: 6}, ok: {z: 95, I: .7, c: 5}, onda: {z: 143, I: .6, c: 4.5}, tidal: {z: 246, I: 1.1, c: 7}, dejsa: {z: 20.5, I: .62, c: 3.4, rt: true, amb: .35}};
   const ARI = {z: 123.5, I: 2.1, c: 4.5, rt: true, amb: .7, dx: window.__ariShade[0] - 268, dy: window.__ariShade[1] - 350};   // Arigato: the hat shade throws its light down, drawn in real time
+  const PSL = {z: 117.5, I: 2.9, c: 4.5, rt: true, amb: .45, dx: PS.sx - 268, dy: PS.sy - 350, ang: .68};   // GU10 in a narrow cone: a smaller, brighter pool than the Arigato
   // an opal globe lights softly: at night thin tubes of the bookcases throw no hard shadow of their own, only shelves and panels do
   const proxC = new WeakMap(), proxM = new THREE.MeshBasicMaterial({colorWrite: false, depthWrite: false});
   function softRacks(v) { for (const o of items) { if (!isRack(o)) continue; const has = proxC.get(o); if (!v && !has) continue; const R = rack(o); let P = has; if (!P || P.R !== R) { if (P) { o.g.remove(P.g); P.g.traverse(m => m.geometry && m.geometry.dispose()); } const seen = new Set(), g = new THREE.Group(); for (const t of R.T) { const d = [t[1] - t[0], t[3] - t[2], t[5] - t[4]]; if (d.filter(q => q > 7).length < 2) continue; const k = t.slice(0, 6).map(q => q.toFixed(1)).join(); if (seen.has(k)) continue; seen.add(k); const m = new THREE.Mesh(new THREE.BoxGeometry(Math.max(d[0], .2) * S, Math.max(d[2], .2) * S, Math.max(d[1], .2) * S), proxM); m.position.set((t[0] + t[1]) / 2 * S, (t[4] + t[5]) / 2 * S, -(t[2] + t[3]) / 2 * S); m.userData.aux = true; m.castShadow = true; g.add(m); } o.g.add(g); P = {R, g}; proxC.set(o, P); }
     P.g.visible = v; eachMesh(o, m => { if (m.userData.cs0 === undefined) m.userData.cs0 = m.castShadow; m.castShadow = m.userData.cs0 && !v; }); } }
   function lamps() { if (!bkU.bkOn.value) return; softRacks(lampOn.dejsa); const sh = {}; for (const k in LAMP) sh[k] = 0; const amb = [0, 0], k = evening ? 1 : .5, tl = Math.pow(tidalDim, 1.8);
-    for (const it of items) { if (!it.lamp) continue; const ar = it.lamp === 'podna' && floorLamp === 'arigato', L = ar ? ARI : LAMP[it.lamp], here = it.on && !moved(it) && !L.rt; if (it.light && !!it.light.isSpotLight !== ar) { it.g.remove(it.light); if (it.light.target) it.g.remove(it.light.target); if (it.light.shadow.map) it.light.shadow.map.dispose(); it.light = null; } if (here) sh[it.lamp]++; const want = it.on && !here && lampOn[it.lamp];
-      if (want && !it.light) { it.light = ar ? new THREE.SpotLight(0xffffff, 1, L.c, 1.02, .85, 1.5) : new THREE.PointLight(0xffffff, 1, L.c, 1.6); it.light.position.set((ar ? L.dx : 0) * S, L.z * S, (ar ? -L.dy : 0) * S); if (ar) { it.light.target.position.set(L.dx * S, 0, -L.dy * S); it.g.add(it.light.target); } if (it.lamp === 'tidal') it.light.position.x = .03; it.light.castShadow = items.filter(q => q.light && q.light.castShadow).length < 3; it.light.shadow.mapSize.set(512, 512); it.light.shadow.camera.near = .04; it.light.shadow.bias = -.004; it.light.shadow.normalBias = .03; it.light.shadow.radius = it.lamp === 'dejsa' ? 9 : 4; it.g.add(it.light); }
+    for (const it of items) { if (!it.lamp) continue; const ar = it.lamp === 'podna' && floorLamp !== 'nymane', L = ar ? (floorLamp === 'ps' ? PSL : ARI) : LAMP[it.lamp], here = it.on && !moved(it) && !L.rt; if (it.light && (!!it.light.isSpotLight !== ar || it.light.userData.L !== L)) { it.g.remove(it.light); if (it.light.target) it.g.remove(it.light.target); if (it.light.shadow.map) it.light.shadow.map.dispose(); it.light = null; } if (here) sh[it.lamp]++; const want = it.on && !here && lampOn[it.lamp];
+      if (want && !it.light) { it.light = ar ? new THREE.SpotLight(0xffffff, 1, L.c, L.ang || 1.02, .85, 1.5) : new THREE.PointLight(0xffffff, 1, L.c, 1.6); it.light.userData.L = L; it.light.position.set((ar ? L.dx : 0) * S, L.z * S, (ar ? -L.dy : 0) * S); if (ar) { it.light.target.position.set(L.dx * S, 0, -L.dy * S); it.g.add(it.light.target); } if (it.lamp === 'tidal') it.light.position.x = .03; it.light.castShadow = items.filter(q => q.light && q.light.castShadow).length < 3; it.light.shadow.mapSize.set(512, 512); it.light.shadow.camera.near = .04; it.light.shadow.bias = -.004; it.light.shadow.normalBias = .03; it.light.shadow.radius = it.lamp === 'dejsa' ? 9 : 4; it.g.add(it.light); }
       if (it.lamp) eachMesh(it, m => { if (m.userData.cs === undefined) m.userData.cs = m.castShadow; m.castShadow = m.userData.cs && !it.light; });
       if (it.light) { if (!want) { it.g.remove(it.light); if (it.light.shadow.map) it.light.shadow.map.dispose(); it.light = null; } else { it.light.color.setRGB(1, .85, .66); it.light.intensity = L.I * k * (it.lamp === 'tidal' ? tl : 1); amb[lowF(it.z) ? 1 : 0] += .035 * k * (L.amb || 1) * (it.lamp === 'tidal' ? tl * 1.6 : 1); } } }
     if (items.length) { bkU.wA.value.x *= sh.tidal; bkU.wA.value.y *= sh.onda / 2; bkU.wA.value.z *= sh.podna; bkU.wB.value.x *= sh.ok; } bkU.wX.value.set(amb[0], amb[1]); renderer.shadowMap.needsUpdate = true; }
@@ -1542,7 +1562,8 @@ const ED = (() => {
     $('edComp').onclick = () => { if ($('edAdd').style.display === 'block') $('edAdd').style.display = 'none'; else if (sel) shPick(sel); };
     $('edCol').onclick = () => act(it => { it.c = (it.c + 1) % KINDS[it.kind][3].length; build(it); }); ['edW', 'edD', 'edH'].forEach((k, i) => { $(k).addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $(k).blur(); }); $(k).addEventListener('change', () => { const v = parseFloat($(k).value.replace(',', '.')); if (!(v > 0) || !sel || !sel.kind) { ui(); return; } act(it => { it.d[i] = v; build(it); }); }); });
     addEventListener('keydown', e => { if (!on || e.target.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if (k === 'escape') select(null); else if (k === 'r' && !isPic(sel)) turn(e.shiftKey ? -15 : 15); else if ((k === 'delete' || k === 'backspace') && sel) { e.preventDefault(); remove(); } else if (k === 'z' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('edUndo').click(); } }); }
-  function start() { split(); mkCaps(); ready = true; wire(); edLamps = lamps; $('bEdit').disabled = false; ui(); let s = null; try { s = localStorage.getItem('stan-raspored'); } catch (e) {} return load(s || BASE); }
+  async function tint() { const it = items.find(i => i.id === 'podna'); if (!it || !bkU.bkOn.value) return; await loadProbes(); relight(it); psG.children.forEach(m => { m.userData.b0 = m.geometry; m.userData.lit = null; }); unlight(it); }
+  async function start() { split(); await tint().catch(e => console.warn('lampa', e)); mkCaps(); ready = true; wire(); edLamps = lamps; $('bEdit').disabled = false; ui(); let s = null; try { s = localStorage.getItem('stan-raspored'); } catch (e) {} return load(s || BASE); }
   new ResizeObserver(() => document.documentElement.style.setProperty('--edh', $('edit').offsetHeight + 'px')).observe($('edit'));
   return {wallShelf, wallNo, wallArt, wallPic, picOn, land, levelStep, prof, solid, rack, fit1, rackOf, place, shSwap, shLoad, spotWall, shPick, start, split, hits, camera, items, select, refresh, setPlan, save, load, make, copy, spot, remove, turn, nudge, loadProbes, cube: (x, y, z) => { const f = sampler(x, y, false); return [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map(d => Array.from(f(x, y, z, ...d))); }, kut: () => { items.forEach(i => { if (i.kind === 'kutak') build(i); }); refresh(); draw(); }, sync: () => { if (ready) { items.forEach(i => { if (!i.kind) { const a = i.r; size(i); } }); if (edited) refresh(); draw(); } }, get plan() { return plan; }, get sel() { return sel; }, go: (it, x, y) => go(it, x, y, riders(it)), pick};
 })();
