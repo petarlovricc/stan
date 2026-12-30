@@ -75,7 +75,7 @@ html.rot #views,#x{flex-wrap:wrap;overflow:visible} html.rot #top h1{display:non
     <button id="bOnda">Onda: smeđa</button>
     <button id="bWood">Drvo: natural oak</button>
     <button id="bKit">Kuhinja gore: hrast</button>
-    <button id="bKut">Fronte gore: široke</button>
+    <button id="bKut">Fronte gore: mješovito</button>
     <button id="bShelf">Regal: Shtef 03</button>
     <button id="bPic" style="display:none">Slika: bez</button>
     <button id="bCurt" class="on">Zavjese</button>
@@ -152,7 +152,7 @@ html.rot #edit{left:auto;right:10px;width:350px;margin:0}html.rot.edit #joy{bott
 <li><b>Tidal na dimmeru</b>: navečer ga spusti na 20–40 %, a puno svjetlo samo kad treba.</li>
 <li><b>Stropna lampa Lodes Tidal 60 u champagne boji</b> (Ø60 × 6,1 cm; gumbom usporedi s Tidal 45): za dnevni dio od ~4 × 3,8 m po proporciji odgovara 60, a champagne se veže uz broncu stola i Oleandra.</li>
 <li><b>Kuhinja po tvojim referencama</b> (U, u niši 195 × 260 cm): na lijevom zidu stup s ugradbenim frižiderom i stup s mikrovalnom i pećnicom, koji završavaju prije prozorčića; na stražnjem zidu ladičar 90 s indukcijom 80 i uski izvlačni 30, iznad gornji element do stropa s napom i LED trakom; desno sudoper u inoxu s istim gornjim elementima iznad, samo plićim (30 cm umjesto 35, da se ne udaraš glavom) i, uz stup, visoki element s bojlerom i rešetkom za zrak (ispod perilica posuđa). Greige mat bez ručki, plint u bronci, radna ploča i obloga u svijetlom bež kamenu; u desnom kutu ostaje stup instalacija od poda do stropa, a gornji elementi iznad ploče i iznad sudopera idu do njega. Gornji elementi su u <b>prirodnom hrastu</b> (tvoj izbor): prate pod i Prostoriju, pa kuhinja iz dnevnog boravka ostaje mirna pozadina; gumb <b>Kuhinja gore</b> ih uspoređuje s orahom i greigeom, a <b>LED kuhinja</b> pali traku. Utičnice za frižider, pećnicu i mikrovalnu treba premjestiti na lijevi zid.</li>
-<li><b>Kut uz kuhinjski prozor</b>: isti kamen na oba zida od radne ploče do stropa i oko prozora, polica od tamnog hrasta u obliku slova L, u liniji s gornjim elementima (150 cm), s LED trakom i aparatom za kavu ispod. Gornje fronte imaju dva izgleda (Opcije): široke na podizanje, 50 + 90 cm iznad ploče i jedna od 95 cm iznad sudopera, ili uska vrata 50 + 45 + 45 cm. Fronta od 90 cm stoji točno iznad ladica. Stup uz sudoper obložen je istim kamenom do gornjih elemenata. Lijevo od ploče za kuhanje je izvlačni element s jednom frontom od 26 cm, za začine, ulja i boce. Sve na polici je niže od prozorske klupčice (182 cm), pa se prozor može otvoriti.</li>
+<li><b>Kut uz kuhinjski prozor</b>: isti kamen na oba zida od radne ploče do stropa i oko prozora, polica od tamnog hrasta u obliku slova L, u liniji s gornjim elementima (150 cm), s LED trakom i aparatom za kavu ispod. Iznad ploče za kuhanje su vrata 50 + 45 + 45 cm s fugama u ravnini ladica, a iznad sudopera jedna fronta od 95 cm na podizanje. U Opcijama se mogu usporediti i sve široke ili sve uske fronte. Stup uz sudoper obložen je istim kamenom do gornjih elemenata. Lijevo od ploče za kuhanje je izvlačni element s jednom frontom od 26 cm, za začine, ulja i boce. Sve na polici je niže od prozorske klupčice (182 cm), pa se prozor može otvoriti.</li>
 <li><b>Donja etaža</b> (prema tlocrtu, kota −2,90): U-stepenice s 15 stepenika po 19,3 cm i zavojnim gazištima, hodnik 200 cm, dvije spavaće sobe 396 × 360 i 400 × 360 cm s kliznim vratima 220/240 na terasu i kupaonica 220 × 225 cm. Ostavljena je kakva jest, bez namještaja. Ispravio sam i gornju etažu na stvarnu dubinu od 580 cm, pa su sjeverni zid i kuhinja 20 cm sjevernije.</li>
 <li><b>Detalji iz tvojih fotografija i videa</b>: pod je preuzet s fotografije (daske 20 × 120 cm, svijetle fuge, smjer istok-zapad), tamna drvena gazišta s nosom preko bijelih čela, PVC prozori s kvakama i spuštenim roletama, bijele letvice 7 cm, klima, alarm, senzori, utičnice i prekidači, kupaonica s kadom, stijenkom i ormarićem, terasa sa staklenom ogradom. Mjere utičnica i sitnih detalja očitane su s fotografija. Pogled kroz prozor je ilustracija.</li>
 <li><b>Kauč i jastuci</b>: Prostoria Orsetto 01/2, ton i petlje preuzeti s fotografije uzorka.</li>
@@ -931,14 +931,14 @@ function lightUV(list) {       // same routine for the offline bake and in the p
 function hookAll() { const seen = new Set(); scene.traverse(o => { if (o.material && o.material.isMeshStandardMaterial && !seen.has(o.material)) { seen.add(o.material); if (o.userData.noBake || o.material === M.track) return; o.material.onBeforeCompile = bakeHook; o.material.needsUpdate = true; } });
   curtMat.onBeforeCompile = () => {}; M.grass.onBeforeCompile = () => {}; M.glass.onBeforeCompile = () => {}; }
 
-// wall units, two looks (both end at y=490, over the 90 cm drawers): 0 = tall doors 50 + 45 + 45 and 37.5 + 37.5 + 20, 1 = wide lift-up fronts 50 | 90 and one 95 over the sink, split at 210
-let kutIx = 1; const KUT_END = [490, 490], kutV = [[], []], KUT_Z = 210;
+// wall units, two looks (both end at y=490, over the 90 cm drawers): 0 = tall doors 50 + 45 + 45 and 37.5 + 37.5 + 20, 1 = wide lift-up fronts 50 | 90 and one 95 over the sink, split at 210, 2 = mixed: tall doors over the hob, the single wide front over the sink
+let kutIx = 2; const KUT_END = 490, kutV = [[], []], KUT_Z = 210;   // kutV: over the sink [narrow, wide]; pieces of the hob row carry userData.hob
 function syncKut() {
-  const e = KUT_END[kutIx], set = (n, a, b) => { const m = kitchenG.children.find(q => q.userData.kit === n); if (!m) return; const o = m.userData.y0 || (m.userData.y0 = [-m.position.z / S, m.geometry.parameters ? m.geometry.parameters.depth / S : 0]); if (!o[1]) { m.geometry.computeBoundingBox(); o[1] = (m.geometry.boundingBox.max.z - m.geometry.boundingBox.min.z) / S; } m.visible = b > a; m.position.z = -(a + b) / 2 * S; m.scale.z = Math.max(.001, (b - a) / o[1]); m.updateMatrixWorld(true); };
+  const e = KUT_END, set = (n, a, b) => { const m = kitchenG.children.find(q => q.userData.kit === n); if (!m) return; const o = m.userData.y0 || (m.userData.y0 = [-m.position.z / S, m.geometry.parameters ? m.geometry.parameters.depth / S : 0]); if (!o[1]) { m.geometry.computeBoundingBox(); o[1] = (m.geometry.boundingBox.max.z - m.geometry.boundingBox.min.z) / S; } m.visible = b > a; m.position.z = -(a + b) / 2 * S; m.scale.z = Math.max(.001, (b - a) / o[1]); m.updateMatrixWorld(true); };
   set('Korpus_gornji', 350, e); set('LED_traka', 351, e - 1); set('Sjena_gornji', 350.4, e - .4);
   set('Vrata_gornji_1', 350.3, 399.85); set('Vrata_gornji_2', 400.15, 444.85); set('Vrata_gornji_3', 0, 0); set('Vrata_gornji_4', 445.15, 489.7);
-  if (kutIx) for (const i of [1, 2, 4]) set('Vrata_gornji_' + i, 0, 0);
-  kutV.forEach((v, i) => v.forEach(m => { m.visible = i === kutIx; })); const b = document.getElementById('bKut'); if (b) b.textContent = 'Fronte gore: ' + (kutIx ? 'široke' : 'uske'); renderer.shadowMap.needsUpdate = true; }
+  if (kutIx === 1) for (const i of [1, 2, 4]) set('Vrata_gornji_' + i, 0, 0);
+  kutV.forEach((v, i) => v.forEach(m => { m.visible = m.userData.hob ? kutIx === 1 : i === +(kutIx > 0); })); const b = document.getElementById('bKut'); if (b) b.textContent = 'Fronte gore: ' + ['uske', 'široke', 'mješovito'][kutIx]; renderer.shadowMap.needsUpdate = true; }
 function nicheStone() {
   const rc = new THREE.Raycaster(), walls = []; scene.traverse(m => { if (m.isMesh && m.geometry.attributes.luv && (m.material === M.wall || m.material === M.kStone || m.material === M.ceil)) walls.push(m); if (/gornji|LED_traka$|Vrata_sudoper_gore/i.test(m.userData.kit || '')) m.userData.var = true; });
   // [axis, plane, from, to, z0, z1]: 'n' = window wall (x runs), 'e' = hob wall (y runs)
@@ -965,7 +965,7 @@ async function applyBake() {
   { // wide fronts: a body from an old door, and a face lit by the light map of the doors that were there
     const src = kitchenG.children.filter(q => /^Vrata_(gornji_|sudoper_gore_)/.test(q.userData.kit || '')), rc = new THREE.Raycaster();
     for (const [row, a, b] of [['h', 350.3, 399.85], ['h', 400.15, 489.7], ['s', 669.3, 763.7]]) for (const [z0, z1] of [[150, KUT_Z - .15], [KUT_Z + .15, 258.7]]) {
-      const h = row === 'h', body = part(h ? 'Vrata_gornji_2' : 'Vrata_sudoper_gore_2').clone(); body.userData = {}; span(body, h ? 'z' : 'x', a, b); span(body, 'y', z0, z1);
+      const h = row === 'h', body = part(h ? 'Vrata_gornji_2' : 'Vrata_sudoper_gore_2').clone(); body.userData = {hob: h}; span(body, h ? 'z' : 'x', a, b); span(body, 'y', z0, z1);
       kitchenG.add(body); kutV[1].push(body);
       // one patch per old door, so no triangle runs across two islands of the light map
       const cuts = [a, ...(h ? [387.5, 425, 462.5] : [700.67, 732.33]).filter(q => q > a + 1 && q < b - 1), b]; for (let ci = 0; ci + 1 < cuts.length; ci++) { const a = cuts[ci], b = cuts[ci + 1]; const nx = Math.max(1, Math.round((b - a) / 5)), nz = Math.round((z1 - z0) / 5); let g = new THREE.PlaneGeometry(1, 1, nx, nz); const p = g.attributes.position;
@@ -973,7 +973,7 @@ async function applyBake() {
       g = worldUV(g, true, 130, 78); const q = g.attributes.position, L = new Float32Array(q.count * 2), d = h ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1);
       for (let i = 0; i < q.count; i++) { let x = q.getX(i), y = Math.max(1.506, Math.min(2.58, q.getY(i))), z = q.getZ(i), hit; const lo = a * S + .008, hi = b * S - .008; rc.set(h ? new THREE.Vector3(7.66, y, -Math.max(lo, Math.min(hi, -z))) : new THREE.Vector3(Math.max(lo, Math.min(hi, x)), y, -3.51), d); hit = rc.intersectObjects(src, false)[0]; if (hit && hit.distance > .03) hit = null;
         if (hit) { const e = hit.object.geometry.attributes, f = [hit.face.a, hit.face.b, hit.face.c], [A, B, D] = f.map(k => new THREE.Vector3().fromBufferAttribute(e.position, k)), w = THREE.Triangle.getBarycoord(hit.object.worldToLocal(hit.point.clone()), A, B, D, new THREE.Vector3()).toArray(); f.forEach((k, j) => { L[i * 2] += e.luv.getX(k) * w[j]; L[i * 2 + 1] += e.luv.getY(k) * w[j]; }); } }
-      g.setAttribute('luv', new THREE.BufferAttribute(L, 2)); const face = new THREE.Mesh(g, M.kUpper); face.receiveShadow = true; kitchenG.add(face); kutV[1].push(face); } } }
+      g.setAttribute('luv', new THREE.BufferAttribute(L, 2)); const face = new THREE.Mesh(g, M.kUpper); face.receiveShadow = true; face.userData.hob = h; kitchenG.add(face); kutV[1].push(face); } } }
   // look 0 over the sink: 37.5 + 37.5 cm doors on the tap axis (x=706.5) and a fixed 20 cm panel in the corner
   for (const [n, a, b] of [['Vrata_sudoper_gore_1', 669.3, 706.35], ['Vrata_sudoper_gore_2', 706.65, 743.7], ['Vrata_sudoper_gore_3', 744, 763.7]]) { span(part(n), 'x', a, b); kutV[0].push(part(n)); }
   // narrow base unit by the hob: one 26 cm front, 1.5 cm clear of the oven column's front plane (y=518)
@@ -1031,7 +1031,7 @@ document.getElementById('bFloor').onclick = () => { floorLamp = floorLamp === 'a
 document.getElementById('bTv').onclick = () => { tvSize = tvSize === 55 ? 65 : 55; syncTv(); ED.sync(); };
 document.getElementById('bPic').onclick = () => ED.wallArt();
 document.getElementById('bShelf').onclick = () => ED.wallShelf((ED.wallNo() + 1) % 4);
-document.getElementById('bKut').onclick = () => { kutIx = 1 - kutIx; syncKut(); ED.kut(); };
+document.getElementById('bKut').onclick = () => { kutIx = (kutIx + 1) % 3; syncKut(); ED.kut(); };
 document.getElementById('bKit').onclick = () => { kitIx = (kitIx + 1) % KIT.length; syncKit(); };
 document.getElementById('bOnda').onclick = () => { ondaIx = (ondaIx + 1) % ONDA.length; paintOnda(); };
 function syncCurt() { document.getElementById('bCurt').classList.toggle('on', curtains.visible); }
@@ -1116,12 +1116,12 @@ document.getElementById('bFull').onclick = async () => {
 };
 
 const KEY = 'stan-setnja-v1';
-const snap = () => ({x: st.x, y: st.y, z: st.z, yaw: st.yaw, pitch: st.pitch, sit: st.sit, evening, curt: curtains.visible, wood, tv: tvSize, onda: ondaIx, tidal: tidalSize, floor: floorLamp, lamps: {...lampOn}, dim: tidalDim, kit: kitIx, kut: kutIx});
+const snap = () => ({x: st.x, y: st.y, z: st.z, yaw: st.yaw, pitch: st.pitch, sit: st.sit, evening, curt: curtains.visible, wood, tv: tvSize, onda: ondaIx, tidal: tidalSize, floor: floorLamp, lamps: {...lampOn}, dim: tidalDim, kit: kitIx, kut3: kutIx});
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(snap())); } catch (e) {} };
 setInterval(save, 3000); addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 const boot = d => {
   try { const iz = +localStorage.getItem('stan-izbor') || 0; if (iz < 4) { if (d && typeof d.x === 'number') d = {...d, onda: 0, ...(iz < 3 ? {floor: 'arigato', kit: 2} : {})}; ondaIx = 0; if (iz < 3) { floorLamp = 'arigato'; kitIx = 2; } localStorage.setItem('stan-izbor', '4'); } } catch (e) {}
-  if (d && typeof d.x === 'number') { Object.assign(st, {x: d.x, y: d.y, yaw: d.yaw, pitch: d.pitch, sit: !!d.sit, z: typeof d.z === 'number' ? d.z : 0}); camZ = st.z; evening = !!d.evening; if (d.curt === false) curtains.visible = false; if (d.wood) wood = d.wood; if (d.tv === 55 || d.tv === 65) tvSize = d.tv; if (d.onda >= 0 && d.onda < ONDA.length) ondaIx = d.onda; if (d.tidal === 45 || d.tidal === 60) tidalSize = d.tidal; if (d.floor === 'arigato' || d.floor === 'nymane') floorLamp = d.floor; if (d.dim > 0) tidalDim = d.dim; if (d.kit >= 0 && d.kit < KIT.length) kitIx = d.kit; if (d.kut === 0 || d.kut === 1) kutIx = d.kut; if (d.lamps) { for (const k in lampOn) lampOn[k] = !!d.lamps[k]; } else for (const k in lampOn) lampOn[k] = evening; }
+  if (d && typeof d.x === 'number') { Object.assign(st, {x: d.x, y: d.y, yaw: d.yaw, pitch: d.pitch, sit: !!d.sit, z: typeof d.z === 'number' ? d.z : 0}); camZ = st.z; evening = !!d.evening; if (d.curt === false) curtains.visible = false; if (d.wood) wood = d.wood; if (d.tv === 55 || d.tv === 65) tvSize = d.tv; if (d.onda >= 0 && d.onda < ONDA.length) ondaIx = d.onda; if (d.tidal === 45 || d.tidal === 60) tidalSize = d.tidal; if (d.floor === 'arigato' || d.floor === 'nymane') floorLamp = d.floor; if (d.dim > 0) tidalDim = d.dim; if (d.kit >= 0 && d.kit < KIT.length) kitIx = d.kit; if (d.kut3 >= 0 && d.kut3 < 3) kutIx = d.kut3; if (d.lamps) { for (const k in lampOn) lampOn[k] = !!d.lamps[k]; } else for (const k in lampOn) lampOn[k] = evening; }
   syncSit(); setLight(); syncCurt(); syncWood(); syncTv(); paintOnda(); syncTidal(); syncFloorLamp(); syncKit();
 };
 let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
@@ -1348,7 +1348,7 @@ const ED = (() => {
     for (const a of [-1, 1]) { bx(g, a > 0 ? W / 2 - F : -W / 2, -1.5, Z, a > 0 ? W / 2 : -W / 2 + F, 1.3, Z + H, fr); bx(g, -W / 2 + F, -1.5, a > 0 ? Z + H - F : Z, W / 2 - F, 1.3, a > 0 ? Z + H : Z + F, fr); } const p = new THREE.Mesh(new THREE.PlaneGeometry((W - 2 * F) * S, (H - 2 * F) * S, 6, 8), m); p.position.set(0, (Z + H / 2) * S, .9 * S); add(p, false, true, g); const q = new THREE.Mesh(new THREE.PlaneGeometry((W + 9) * S, (H + 9) * S), picShadow()); q.position.set(0, (Z + H / 2 - 2) * S, -1.42 * S); q.userData.aux = true; g.add(q); }];
   // the niche between the oven column and the wall units, 75 x 79 cm: shelf at the height of the units' lower edge (150), everything on it stays under the window sill (182)
   KINDS.kutak = ['Kut za kavu', [73, 78, 181], [[73, 73], [78, 78], [181, 181]], null, (g) => { const h = m => { m.onBeforeCompile = bakeHook; return m; }, wd = niskM(0), X = x => x - 766.6, Y = y => y - 539.8; if (!T.kBlk) { T.kBlk = h(mat('#262423', {roughness: .42})); T.kStl = h(mat('#b9b7b2', {roughness: .3, metalness: .5})); T.kCer = h(mat('#e6dfd3', {roughness: .45})); T.kBrz = h(mat('#8a6a48', {roughness: .35, metalness: .4})); T.kGrn = h(mat('#4c6b35', {roughness: .7})); T.kSoil = h(mat('#3a2c22', {roughness: 1})); }
-    const E = KUT_END[kutIx];   // L: one leg flush with the wall-unit fronts (x 767), the other under the window up to the oven column
+    const E = KUT_END;   // L: one leg flush with the wall-unit fronts (x 767), the other under the window up to the oven column
     bx(g, X(767), Y(E + .2), 150, X(802.9), Y(579.1), 153, wd, false); bx(g, X(729.2), Y(549), 150, X(767), Y(579.1), 153, wd, false); bx(g, X(766.6), Y(E - .8), 149.4, X(769), Y(549.4), 150.02, M.kLed, false); bx(g, X(729.6), Y(549), 149.4, X(769), Y(551.4), 150.02, M.kLed, false);
     const sh = (x, y, z, w, d, a) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w * S, d * S), picShadow()); q.rotation.set(-Math.PI / 2, 0, a || 0); q.position.set(X(x) * S, z * S, -Y(y) * S); q.userData.aux = true; g.add(q); };
     const jar = (x, y, r, H) => { const p = [[0, 0], [r * .93, 0], [r, 1], [r, H - 1.5], [r * .94, H]].map(v => new THREE.Vector2(v[0] * S, v[1] * S)), m = new THREE.Mesh(new THREE.LatheGeometry(p, 40), T.kCer); m.position.set(X(x) * S, 1.53, -Y(y) * S); add(m, true, true, g); cy(g, X(x), Y(y), 153 + H, 154.8 + H, r * .98, wd); cy(g, X(x), Y(y), 154.8 + H, 156 + H, 1.1, wd); sh(x, y, 153.08, r * 3, r * 3); }; jar(788, E + 11, 6, 17); jar(787, E + 26, 5.4, 12);
