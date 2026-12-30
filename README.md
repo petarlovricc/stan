@@ -33,6 +33,8 @@ Na Androidu otvori link u Chromeu, otvori izbornik **⋮** i odaberi **Dodaj na 
 
 Kut uz kuhinjski prozor ima kamen do stropa, policu od tamnog hrasta u obliku slova L s LED trakom na 150 cm i mjesto za aparat za kavu. U **Uredi** se polica s aparatom može ukloniti.
 
+U kuhinji **dodirni ladicu, vrata ili uređaj** da se otvori (na računalu klik ili tipka E). **Opcije → Kuhinja: otvori sve** otvara što se može istodobno otvoriti bez sudara. Okovi su Blum: LEGRABOX, CLIP top BLUMOTION, AVENTOS HK top i SPACE TWIN.
+
 **Opcije ▾** sadrži izbore:
 - Tidal 60 / 45
 - podna lampa Arigato / Nymåne
