@@ -70,6 +70,7 @@ html.rot #views,#x{flex-wrap:wrap;overflow:visible} html.rot #top h1{display:non
   </div>
   <div class="row panel" id="optRow" style="display:none">
     <button id="bTidal">Tidal: 60</button>
+    <button id="bSofa">Kauč: Aire</button>
     <button id="bFloor">Podna: Nymåne</button>
     <button id="bTv">TV: 55"</button>
     <button id="bOnda">Onda: smeđa</button>
@@ -160,6 +161,7 @@ html.rot #edit{left:auto;right:10px;width:350px;margin:0}html.rot.edit #joy{bott
 <li><b>Gornji elementi i kut uz prozor</b>: fronte 82 i 64 cm iznad ploče i 86 cm iznad sudopera podižu se, s fugom na 200 cm oko cijele kuhinje. Hrastova polica je na 150 cm, s LED trakom i aparatom za kavu ispod. Sve na polici je niže od prozorske klupčice (182 cm), pa se prozor može otvoriti.</li>
 <li><b>Donja etaža</b> (prema tlocrtu, kota −2,90): U-stepenice s 15 stepenika po 19,3 cm i zavojnim gazištima, hodnik 200 cm, dvije spavaće sobe 396 × 360 i 400 × 360 cm s kliznim vratima 220/240 na terasu i kupaonica 220 × 225 cm. Ostavljena je kakva jest, bez namještaja. Ispravio sam i gornju etažu na stvarnu dubinu od 580 cm, pa su sjeverni zid i kuhinja 20 cm sjevernije.</li>
 <li><b>Detalji iz tvojih fotografija i videa</b>: pod je preuzet s fotografije (daske 20 × 120 cm, svijetle fuge, smjer istok-zapad), tamna drvena gazišta s nosom preko bijelih čela, PVC prozori s kvakama i spuštenim roletama, bijele letvice 7 cm, klima, alarm, senzori, utičnice i prekidači, kupaonica s kadom, stijenkom i ormarićem, terasa sa staklenom ogradom. Mjere utičnica i sitnih detalja očitane su s fotografija. Pogled kroz prozor je ilustracija.</li>
+<li><b>Aire ili Match</b>: gumbom <b>Kauč</b> usporedi Prostoria Aire 110 i Match XL 240 × 100 × 70 s otokom 83 × 100, prema tvorničkom 3D modelu i kataloškim mjerama. Obje su nacrtane u istoj tkanini.</li>
 <li><b>Kauč i jastuci</b>: Prostoria Orsetto 01/2, ton i petlje preuzeti s fotografije uzorka.</li>
 <li><b>Regal Shtef 03</b>: Prostoria, 114 × 114 × 38 cm, iz njihova 3D modela, crni aluminij. Obješen je 45 cm od poda da utičnice ispod ostanu dostupne. Knjige i vaza su dekor.</li>
 <li><b>IKEA Dejsa</b>, 26 × 28 cm, stoji na donjoj, najdubljoj polici, a kabel ide u utičnicu ispod regala. U načinu Uredi vučeš je s police na policu.</li>
@@ -1090,6 +1092,7 @@ function syncTv() { for (const k in tvG) tvG[k].visible = +k === tvSize; documen
 document.getElementById('bInfo').onclick = () => { const p = document.getElementById('info'); p.style.display = p.style.display === 'none' ? 'block' : 'none'; };
 document.getElementById('bTidal').onclick = () => { tidalSize = tidalSize === 60 ? 45 : 60; syncTidal(); ED.sync(); };
 document.getElementById('bFloor').onclick = () => { floorLamp = LAMPE[(LAMPE.findIndex(l => l[0] === floorLamp) + 1) % LAMPE.length][0]; syncFloorLamp(); ED.sync(); };
+document.getElementById('bSofa').onclick = () => ED.sofa();
 document.getElementById('bTv').onclick = () => { tvSize = tvSize === 55 ? 65 : 55; syncTv(); ED.sync(); };
 document.getElementById('bPic').onclick = () => ED.wallArt();
 document.getElementById('bShelf').onclick = () => ED.wallShelf((ED.wallNo() + 1) % 4);
@@ -1563,9 +1566,24 @@ const ED = (() => {
     $('edCol').onclick = () => act(it => { it.c = (it.c + 1) % KINDS[it.kind][3].length; build(it); }); ['edW', 'edD', 'edH'].forEach((k, i) => { $(k).addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $(k).blur(); }); $(k).addEventListener('change', () => { const v = parseFloat($(k).value.replace(',', '.')); if (!(v > 0) || !sel || !sel.kind) { ui(); return; } act(it => { it.d[i] = v; build(it); }); }); });
     addEventListener('keydown', e => { if (!on || e.target.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if (k === 'escape') select(null); else if (k === 'r' && !isPic(sel)) turn(e.shiftKey ? -15 : 15); else if ((k === 'delete' || k === 'backspace') && sel) { e.preventDefault(); remove(); } else if (k === 'z' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('edUndo').click(); } }); }
   async function tint() { const it = items.find(i => i.id === 'podna'); if (!it || !bkU.bkOn.value) return; await loadProbes(); relight(it); psG.children.forEach(m => { m.userData.b0 = m.geometry; m.userData.lit = null; }); unlight(it); }
+  // ----- the second sofa: Prostoria Match XL from the maker's own meshes (match.json), 240 x 100 x 70 with an 83 x 100 x 40 island -----
+  // it is fetched on the first tap, takes its light from the probes and then behaves like any other piece
+  let sofaIx = 0, sofaReq = null; const SOFE = [['Aire', 'Kauč Aire 110', 'Otok Aire 90'], ['Match', 'Kauč Match XL 240', 'Otok Match 83 × 100']], AIRE_WALK = {sofa: DEF.sofa[5], otok: DEF.otok[5]};
+  async function loadMatch() { const [d] = await Promise.all([fetch('match.json').then(r => { if (!r.ok) throw 0; return r.json(); }), loadProbes()]), bin = b => Uint8Array.from(atob(b), c => c.charCodeAt(0)).buffer;
+    for (const id of ['sofa', 'otok']) { const it = items.find(i => i.id === id), neu = []; if (!it) continue;
+      for (const [k, m] of [[id, M.cream], [id + 'Base', M.black]]) { const q = d[k], p = new Int16Array(bin(q.p)), n = new Int8Array(bin(q.n)), a = new Uint8Array(bin(q.a)), P = new Float32Array(p.length), N = new Float32Array(p.length); for (let i = 0; i < p.length; i += 3) { P[i] = p[i] / 90 * S; P[i + 1] = p[i + 2] / 90 * S; P[i + 2] = -p[i + 1] / 90 * S; N[i] = n[i] / 127; N[i + 1] = n[i + 2] / 127; N[i + 2] = -n[i + 1] / 127; }
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('sao', new THREE.BufferAttribute(Float32Array.from(a, v => v / 255), 1)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(bin(q.i)), 1)); smoothUV(g, 5, 5);
+        const o = new THREE.Mesh(g, m); o.userData.match = o.userData.noBake = true; o.visible = false; add(o, true, true, it.inner); neu.push(o); }
+      // light it once at its usual place: from then on that is its own shading, wherever it goes
+      const at = {x: it.x, y: it.y, z: it.z, r: it.r}; unlight(it); Object.assign(it, it.orig); place(it); relight(it); neu.forEach(o => { o.userData.b0 = o.geometry; o.userData.lit = null; }); unlight(it); Object.assign(it, at); place(it); } }
+  async function sofa(ix = (sofaIx + 1) % SOFE.length) { if (!ready) return; const b = $('bSofa'); if (ix && !sofaReq) { b.textContent = 'Kauč: učitavam…'; sofaReq = loadMatch(); } if (ix) { try { await sofaReq; } catch (e) { sofaReq = null; b.textContent = 'Kauč: ' + SOFE[sofaIx][0]; note('Kauč Match se nije učitao, provjeri internet.'); return; } }
+    if (ix !== sofaIx) { const so = items.find(i => i.id === 'sofa'), k = ix ? 1 : -1;    // the seat is 1.4 cm lower and the back leans a little further: the loose cushions follow
+      for (const id of ['jastuk1', 'jastuk2']) { const it = items.find(i => i.id === id); if (!it) continue; const [x, y] = centre(it), v = rot(1.8 * k, 0, so.r); if (inside(so, x, y) && Math.abs(it.z - it.orig.z) < .5) { it.x += v[0]; it.y += v[1]; it.z -= 1.4 * k; } it.orig = {x: it.orig.x + 1.8 * k, y: it.orig.y, z: it.orig.z - 1.4 * k, r: 0}; place(it); }
+      sofaIx = ix; undo.length = 0; for (const id of ['sofa', 'otok']) { const it = items.find(i => i.id === id); if (!it) continue; it.name = SOFE[ix][id === 'sofa' ? 1 : 2]; it.walk = ix ? null : AIRE_WALK[id]; it.inner.children.forEach(m => { m.visible = !!m.userData.match === !!ix; }); size(it); } }
+    b.textContent = 'Kauč: ' + SOFE[sofaIx][0]; await refresh(); draw(); renderer.shadowMap.needsUpdate = true; }
   async function start() { split(); await tint().catch(e => console.warn('lampa', e)); mkCaps(); ready = true; wire(); edLamps = lamps; $('bEdit').disabled = false; ui(); let s = null; try { s = localStorage.getItem('stan-raspored'); } catch (e) {} return load(s || BASE); }
   new ResizeObserver(() => document.documentElement.style.setProperty('--edh', $('edit').offsetHeight + 'px')).observe($('edit'));
-  return {wallShelf, wallNo, wallArt, wallPic, picOn, land, levelStep, prof, solid, rack, fit1, rackOf, place, shSwap, shLoad, spotWall, shPick, start, split, hits, camera, items, select, refresh, setPlan, save, load, make, copy, spot, remove, turn, nudge, loadProbes, cube: (x, y, z) => { const f = sampler(x, y, false); return [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map(d => Array.from(f(x, y, z, ...d))); }, kut: () => { items.forEach(i => { if (i.kind === 'kutak') build(i); }); refresh(); draw(); }, sync: () => { if (ready) { items.forEach(i => { if (!i.kind) { const a = i.r; size(i); } }); if (edited) refresh(); draw(); } }, get plan() { return plan; }, get sel() { return sel; }, go: (it, x, y) => go(it, x, y, riders(it)), pick};
+  return {sofa, wallShelf, wallNo, wallArt, wallPic, picOn, land, levelStep, prof, solid, rack, fit1, rackOf, place, shSwap, shLoad, spotWall, shPick, start, split, hits, camera, items, select, refresh, setPlan, save, load, make, copy, spot, remove, turn, nudge, loadProbes, cube: (x, y, z) => { const f = sampler(x, y, false); return [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map(d => Array.from(f(x, y, z, ...d))); }, kut: () => { items.forEach(i => { if (i.kind === 'kutak') build(i); }); refresh(); draw(); }, sync: () => { if (ready) { items.forEach(i => { if (!i.kind) { const a = i.r; size(i); } }); if (edited) refresh(); draw(); } }, get plan() { return plan; }, get sel() { return sel; }, go: (it, x, y) => go(it, x, y, riders(it)), pick};
 })();
 
 // ---------- "Kuhinja": every front opens (tap), with the inside of the cabinets and Blum fittings ----------

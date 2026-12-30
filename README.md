@@ -51,6 +51,7 @@ Postavke se pamte na uređaju (lokalno u pregledniku).
 | Prostor | Komad |
 |---|---|
 | Dnevni boravak | Prostoria Aire 110 trosjed i Aire 90 otok na bazi L1, tkanina Orsetto 01/2 |
+| | za usporedbu: Prostoria Match XL 240 × 100 i otok 83 × 100 (gumb „Kauč”) |
 | | Prostoria Polygon stolić Ø72 |
 | | Linie Design Asko tepih 200 × 300, Steel |
 | TV zid | Calligaris Lake 225 (CS6076-7), P12 Smoke, keramička ploča Bronze |
@@ -72,6 +73,7 @@ Mjere namještaja su iz tehničkih listova i modela proizvođača (OBJ, SKP i DW
 | `index.html` | cijela aplikacija (Three.js r128 s cdnjs) |
 | `data.json` | geometrija namještaja i zidova |
 | `bake.json`, `lm_*.webp` | unaprijed izračunato dnevno svjetlo i svjetlo svake lampe |
+| `match.json` | Prostoria Match XL, učitava se tek kad se odabere |
 | `shtef_NN.json` | Prostoria Shtef, 12 kompozicija u tvorničkim mjerama |
 | `le_*.webp`, `probes.json` | svjetlo praznog stana, za pomaknut i dodan namještaj |
 | `floor.jpg`, `tread.jpg`, `marble.jpg`, `orsetto*.jpg` | pod, gazišta, kupaonske pločice i tkanina kauča |
