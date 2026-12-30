@@ -1543,7 +1543,7 @@ const KO = (() => {
   function mats() { if (made) return; made = true; const h = (n, c, o) => { const m = K[n] = mat(c, o); m.onBeforeCompile = bakeHook; m.envMapIntensity = M.kBase.envMapIntensity; };
     h('board', '#ded7cc', {roughness: .7}); h('orion', '#54575a', {roughness: .45, metalness: .25}); h('rail', '#b4b7b9', {roughness: .35, metalness: .5}); h('inox', '#c9cacb', {roughness: .3, metalness: .55}); h('white', '#f1efea', {roughness: .35}); h('greige', '#c6b7a3', {roughness: .5}); h('dark', '#383533', {roughness: .5}); h('black', '#191817', {roughness: .35}); h('enamel', '#2b2b2d', {roughness: .3});
     h('wood', '#a87f52', {roughness: .6}); h('steel', '#8d8f91', {roughness: .28, metalness: .7}); h('copper', '#b8734a', {roughness: .35, metalness: .6}); h('green', '#5c7a3a', {roughness: .6}); h('red', '#a63a2a', {roughness: .45}); h('orange', '#cf7a2b', {roughness: .6}); h('yellow', '#d8b04a', {roughness: .6}); h('oil', '#8f8a2e', {roughness: .15}); h('wine', '#2a1a1c', {roughness: .12}); h('linen', '#d5cbbb', {roughness: .95}); h('blue', '#6c8496', {roughness: .5}); h('grain', '#d9bd86', {roughness: .9}); h('rice', '#eee6d6', {roughness: .9}); h('coffee', '#3d2a1d', {roughness: .9}); h('spice', '#a4551f', {roughness: .95});
-    h('liner', '#f3f5f6', {roughness: .5, emissive: C('#eef4fa'), emissiveIntensity: .24}); h('lamp', '#ffffff', {emissive: C('#f4f8ff'), emissiveIntensity: 1.6});
+    h('edge', '#d6d8da', {roughness: .45, emissive: C('#c9ccd0'), emissiveIntensity: .035}); h('liner', '#f3f5f6', {roughness: .5, emissive: C('#eef4fa'), emissiveIntensity: .24}); h('lamp', '#ffffff', {emissive: C('#f4f8ff'), emissiveIntensity: 1.6});
     for (const [n, c, o] of [['glass', '#e4ecee', .26], ['shelf', '#dbe8ea', .34], ['clear', '#dfe7ea', .3]]) { h(n, c, {roughness: .05, transparent: true, opacity: o, depthWrite: false}); K[n].side = THREE.DoubleSide; }
     K.gap = new THREE.MeshBasicMaterial({color: C('#0c0b0a')}); }
 
@@ -1685,6 +1685,9 @@ const KO = (() => {
   // visible side and underside of the boiler unit
   function nook() { const c = cabs.find(q => q.id === 'B'), w = c.w;
     const b = Kol(), g = (u0, d0, z0, u1, d1, z1, ao) => B(b, M.kBase, u0, d0, z0, u1, d1, z1, ao); g(0, 2.05, BOJ, 1.8, 52.9, 257); g(1.8, 2.05, BOJ, w - .05, 52.9, BOJ + 1.6, .8); const [x1, y1] = world(c, -8, 10); build(b, c.root, c, 'mv', cube(x1, y1, 130), null);
+    // ground edges of the black glass, so the panel, the microwave door and its controls read as separate parts when closed
+    { const o = cabs.find(q => q.id === 'O3'), e = U.mik, [ox, oy] = world(o, 30, 30), Cf = cube(ox, oy, 165), ln = (list, keep) => { const q = Kol(); list.forEach(([u0, z0, u1, z1]) => B(q, K.edge, u0, -.07, z0, u1, .3, z1)); build(q, o.root, o, 'mv', Cf, null).forEach(m => { m.castShadow = false; if (!keep) { m.visible = e.t < .001; (e.jt || (e.jt = [])).push([m, [e]]); } }); };
+      ln([[.3, 180.3, 59.7, 180.52], [46.3, 179.78, 59.7, 180], [.3, 141.78, 59.7, 142], [46.3, 142.3, 46.52, 180]], true); ln([[.3, 179.78, 46, 180], [45.78, 142.3, 46, 180], [.3, 142.3, 46, 142.52]]); const k = Kol(); B(k, K.black, .3, -.05, 180, 59.7, .3, 180.3); B(k, K.black, 46, -.05, 142.3, 46.3, .3, 180); build(k, o.root, o, 'mv', Cf, null).forEach(m => { m.castShadow = false; m.visible = e.t < .001; e.jt.push([m, [e]]); }); }
     renderer.shadowMap.needsUpdate = true; }
   function look() { if (!ready) return; units.forEach(e => { if (!active(e)) { e.t = e.to = 0; pose(e); } e.gap.visible = active(e) && e.t < .001; }); chip(); }
 
