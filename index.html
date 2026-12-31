@@ -145,7 +145,7 @@ html.rot #edit{left:auto;right:10px;width:350px;margin:0}html.rot.edit #joy{bott
 <li><b>Pod</b> je usklađen s tvojim pravim laminatom iz videa (srednji topli hrast, duge daske).</li>
 <li><b>Natural oak</b> na Prostoria drvu (tvoj izbor): svijetli hrast razbija tamne mase Lakea, keramike i bronce i drži prostor prozračnim.</li>
 <li><b>Onda u smeđoj</b> (tvoj izbor): veže se na broncu stola i stolica i na tamno drvo Lakea. Gumbom <b>Onda</b> usporedi s terakotom i dimnom crnom.</li>
-<li><b>Bijele lanene zavjese</b> do poda na svim prozorima: raspršuju danje svjetlo i smiruju velike staklene plohe.</li>
+<li><b>Bijele lanene zavjese</b> od stropa do poda, koji lagano dodiruju, na svim prozorima, s vodilicom skrivenom u stropu: raspršuju danje svjetlo i smiruju velike staklene plohe.</li>
 <li><b>Bez Polygon fotelje</b> (tvoja odluka): u kutu između prozora i balkonskih vrata stoji <b>IKEA Økensand</b> podna lampa (154 cm, plisirano bijelo sjenilo, noge od bukve).</li>
 <li><b>Dekor</b>: knjige i visoka vaza s granama na lijevom kraju Lakea (ne zaklanjaju ekran), knjiga i crna zdjelica na stoliću, niska keramička zdjela na stolu.</li>
 <li><b>Podna lampa uz kauč: IKEA Nymåne s 3 reflektora</b>, antracit, 160 cm (39,99 €, tri žarulje GU10 posebno). Jedna glava svijetli na ležaljku za čitanje, jedna na stolić, a jedna prema stropu. Svaka se pali zasebno. Gumbom <b>Podna</b> usporedi s crvenom IKEA PS 2026 i Grupa Arigato.</li>
@@ -727,7 +727,7 @@ function syncKit() { const w = KIT[kitIx].wood; if (w) { M.kUpper.map = kWood[w]
 ao(609, 320, 804, 381, 0.15, 0.5); ao(743, 381, 804, 580, 0.15, 0.5); ao(609, 518, 744, 580, 0.15, 0.5);
 obst.push([609, 320, 804, 381], [743, 381, 804, 580], [609, 516, 744, 580]);
 
-// ---------- curtains: white sheer, ceiling track, over every window ----------
+// ---------- curtains: white sheer over every window; the track is recessed in the ceiling, so only the fabric shows ----------
 M.track = mat('#fafafa', {roughness: .5}); M.wall.shadowSide = M.ceil.shadowSide = THREE.DoubleSide; { // Prostoria Orsetto 01/2: colour and loops taken from the photo of the swatch, 1 tile = 13 cm
   const t = woodTex('orsetto.jpg'), n = new THREE.TextureLoader().load('orsetto_n.jpg'); n.wrapS = n.wrapT = THREE.RepeatWrapping; n.anisotropy = t.anisotropy; t.repeat.set(5 / 13, 5 / 13); n.repeat.copy(t.repeat);
   M.cream.color.set(0xffffff); M.cream.map = t; M.cream.normalMap = n; M.cream.normalScale.set(.8, .8); }
@@ -735,18 +735,20 @@ const curtains = new THREE.Group(); scene.add(curtains);
 const curtMat = new THREE.MeshStandardMaterial({color: C('#f8f6f1'), roughness: 0.95, side: THREE.DoubleSide, transparent: true, opacity: 0.86});
 linenN.repeat.set(36, 18); curtMat.normalMap = linenN; curtMat.normalScale = new THREE.Vector2(0.35, 0.35);
 function curtain(alongY, a, b, fixed, z0, z1) {
-  const w = (b - a) * S, h = (z1 - z0) * S, g = new THREE.PlaneGeometry(w, h, Math.round((b - a) * 0.6), 1), p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin((p.getX(i) + w / 2) / 0.07 * Math.PI) * 0.03);
+  const w = (b - a) * S, h = (z1 - z0) * S, g = new THREE.PlaneGeometry(w, h, Math.round((b - a) * 0.6), 6), p = g.attributes.position, nx = Math.round((b - a) * 0.6) + 1;
+  // the hem just rests on the floor: the last few centimetres break softly into the room
+  const H = [z1 - z0, 14, 7, 3.5, 1.6, .6, 0], F = [0, 0, .15, .55, 1.05, 1.35, 1.5], dir = !alongY && fixed < 300 ? -1 : 1;
+  for (let i = 0; i < p.count; i++) { const k = i / nx | 0; p.setY(i, H[k] * S - h / 2); p.setZ(i, Math.sin((p.getX(i) + w / 2) / 0.07 * Math.PI) * 0.03 + dir * F[k] * S); }
   g.computeVertexNormals();
   const c = new THREE.Mesh(g, curtMat); c.receiveShadow = true;
-  if (alongY) { c.rotation.y = Math.PI / 2; c.position.set(fixed * S, (z0 + z1) / 2 * S, -(a + b) / 2 * S); box(fixed - 1.5, a - 4, 252, fixed + 1.5, b + 4, 255, M.track, curtains, false); }
-  else { c.position.set((a + b) / 2 * S, (z0 + z1) / 2 * S, -fixed * S); box(a - 4, fixed - 1.5, 252, b + 4, fixed + 1.5, 255, M.track, curtains, false); }
+  if (alongY) { c.rotation.y = Math.PI / 2; c.position.set(fixed * S, (z0 + z1) / 2 * S, -(a + b) / 2 * S); }
+  else { c.position.set((a + b) / 2 * S, (z0 + z1) / 2 * S, -fixed * S); }
   curtains.add(c);
 }
-curtain(false, 112, 610, 11, 1.5, 251);      // balcony glazing (south)
-curtain(false, 232, 358, 569, 1.5, 251);     // dining balcony door 1 (north)
-curtain(false, 483, 609, 569, 1.5, 251);     // dining balcony door 2 (north)
-curtain(true, 88, 192, 9, 54, 251);          // TV window (west), down to the top of the Lake
+curtain(false, 112, 610, 11, 0.1, 256);      // balcony glazing (south)
+curtain(false, 232, 358, 569, 0.1, 256);     // dining balcony door 1 (north)
+curtain(false, 483, 609, 569, 0.1, 256);     // dining balcony door 2 (north)
+curtain(true, 88, 192, 6.5, 0.1, 256);       // TV window (west), to the floor behind the Lake
 
 // ---------- lights ----------
 function envFrom(winCol, topCol, wallCol) {
@@ -1326,10 +1328,12 @@ const ED = (() => {
   // the furnished layout everyone starts with: low dark bookcase with its picture, a calm picture by the TV, a ficus in front of the fixed window
   const PIC2 = {k: 'slika', s: '', x: 145, y: 358.4, z: 0, r: 0, d: [140, 100, 100], c: 4}, FIC = {k: 'biljka', s: '', x: 452, y: 44, z: 0, r: 0, d: [62, 62, 155], c: 0};
   const KUT = {k: 'kutak', s: '', x: 766.6, y: 539.8, z: 0, r: 0, d: [73, 78, 181], c: 0};
-  const BASE = JSON.stringify({v: 1, p: 5, i: {shtef: [580, 295, 0, 0, 0], dejsa: [577.4, 322, 65.5, 0, 1]}, a: [{k: 'nisk', s: '', x: 577.4, y: 295, z: 0, r: 270, d: [100, 40, 65.5], c: 2}, {k: 'slika', s: '', x: 597.4, y: 295, z: 0, r: 270, d: [70, 100, 105], c: 0}, FIC, KUT]});
+  // the Lake stands 11 cm off the wall (front feet just short of the rug), with room for the curtain behind it
+  const LAKE_FWD = {lake: [38, 217.5, 0, 0, 1], tv: [38, 255, 51.8, 0, 1], knjige: [38, 128, 51.8, 0, 1], vaza: [37, 161, 51.8, 0, 1]};
+  const BASE = JSON.stringify({v: 1, p: 6, i: {...LAKE_FWD, shtef: [580, 295, 0, 0, 0], dejsa: [577.4, 322, 65.5, 0, 1]}, a: [{k: 'nisk', s: '', x: 577.4, y: 295, z: 0, r: 270, d: [100, 40, 65.5], c: 2}, {k: 'slika', s: '', x: 597.4, y: 295, z: 0, r: 270, d: [70, 100, 105], c: 0}, FIC, KUT]});
   const isBase = () => save() === BASE;
-  const save = () => JSON.stringify({v: 1, p: 5, i: Object.fromEntries(items.filter(i => i.orig && (moved(i) || !i.on && !i.hid)).map(i => [i.id, [rnd1(i.x), rnd1(i.y), rnd1(i.z), rnd1(i.r), +(i.on || !!i.hid)]])), a: items.filter(i => !i.orig).map(i => ({k: i.kind || '', s: i.src || '', x: rnd1(i.x), y: rnd1(i.y), z: rnd1(i.z), r: rnd1(i.r), d: i.d || 0, c: i.c || 0}))});
-  async function load(s) { let o; try { o = JSON.parse(s); } catch (e) { return; } if (!o || o.v !== 1) return; if (!o.p) o.p = 0; if (o.p < 2 && Array.isArray(o.a) && o.a.some(q => q.k === 'nisk' && Math.abs(q.x - 577.4) < 1)) { if (!o.a.some(q => q.k === 'biljka')) o.a.push(FIC); } if (o.p < 4 && Array.isArray(o.a) && !o.a.some(q => q.k === 'kutak')) o.a.push(KUT); if (o.p < 3 && Array.isArray(o.a)) o.a = o.a.filter(q => !(q.k === 'slika' && q.c === 4 && q.x === PIC2.x && q.y === PIC2.y)); if (o.p < 5 && Array.isArray(o.a)) o.a.forEach(q => { if (q && q.k === 'nisk' && Math.abs(q.x - 577.4) < 1) q.c = 2; }); const need = [...new Set((Array.isArray(o.a) ? o.a : []).filter(q => q && q.k === 'shtef' && SHT[q.c]).map(q => q.c))]; if (need.some(c => !shG[c])) { try { await Promise.all(need.map(shLoad)); } catch (e) { o.a = o.a.filter(q => q.k !== 'shtef' || shG[q.c]); } } const num = v => typeof v === 'number' && isFinite(v); select(null);
+  const save = () => JSON.stringify({v: 1, p: 6, i: Object.fromEntries(items.filter(i => i.orig && (moved(i) || !i.on && !i.hid)).map(i => [i.id, [rnd1(i.x), rnd1(i.y), rnd1(i.z), rnd1(i.r), +(i.on || !!i.hid)]])), a: items.filter(i => !i.orig).map(i => ({k: i.kind || '', s: i.src || '', x: rnd1(i.x), y: rnd1(i.y), z: rnd1(i.z), r: rnd1(i.r), d: i.d || 0, c: i.c || 0}))});
+  async function load(s) { let o; try { o = JSON.parse(s); } catch (e) { return; } if (!o || o.v !== 1) return; if (!o.p) o.p = 0; if (o.p < 2 && Array.isArray(o.a) && o.a.some(q => q.k === 'nisk' && Math.abs(q.x - 577.4) < 1)) { if (!o.a.some(q => q.k === 'biljka')) o.a.push(FIC); } if (o.p < 4 && Array.isArray(o.a) && !o.a.some(q => q.k === 'kutak')) o.a.push(KUT); if (o.p < 3 && Array.isArray(o.a)) o.a = o.a.filter(q => !(q.k === 'slika' && q.c === 4 && q.x === PIC2.x && q.y === PIC2.y)); if (o.p < 5 && Array.isArray(o.a)) o.a.forEach(q => { if (q && q.k === 'nisk' && Math.abs(q.x - 577.4) < 1) q.c = 2; }); if (o.p < 6 && !(o.i && o.i.lake)) o.i = {...LAKE_FWD, ...(o.i || {})}; const need = [...new Set((Array.isArray(o.a) ? o.a : []).filter(q => q && q.k === 'shtef' && SHT[q.c]).map(q => q.c))]; if (need.some(c => !shG[c])) { try { await Promise.all(need.map(shLoad)); } catch (e) { o.a = o.a.filter(q => q.k !== 'shtef' || shG[q.c]); } } const num = v => typeof v === 'number' && isFinite(v); select(null);
     items.filter(i => !i.orig).forEach(drop);
     for (const it of items) { const q = o.i && o.i[it.id]; if (q && q.slice(0, 4).every(num)) Object.assign(it, {x: q[0], y: q[1], z: q[2], r: q[3], on: !!q[4]}); else Object.assign(it, it.orig, {on: true}); it.hid = false; if (it.id === 'otok') island(it); place(it); }
     (Array.isArray(o.a) ? o.a : []).slice(0, 80).forEach(q => { if (![q.x, q.y, q.z, q.r].every(num)) return; const it = q.k && KINDS[q.k] ? make(q.k, Array.isArray(q.d) && q.d.every(num) ? q.d : null, q.c | 0) : q.s && items.some(i => i.id === q.s && i.orig) ? copy(items.find(i => i.id === q.s)) : null; if (it) { Object.assign(it, {x: q.x, y: q.y, z: q.z, r: q.r}); place(it); } });
