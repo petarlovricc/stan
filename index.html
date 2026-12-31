@@ -71,6 +71,7 @@ html.rot #views,#x{flex-wrap:wrap;overflow:visible} html.rot #top h1{display:non
   <div class="row panel" id="optRow" style="display:none">
     <button id="bTidal">Tidal: 60</button>
     <button id="bSofa">Kauč: Aire</button>
+    <button id="bTable">Stolić: Tinker hrast</button>
     <button id="bFloor">Podna: Nymåne</button>
     <button id="bTv">TV: 55"</button>
     <button id="bOnda">Onda: smeđa</button>
@@ -143,7 +144,7 @@ html.rot #edit{left:auto;right:10px;width:350px;margin:0}html.rot.edit #joy{bott
 <li><b>Uredi</b>: svaki komad možeš pomaknuti, okrenuti, ukloniti ili dodati novi, uz razmake do zidova u centimetrima. Raspored se pamti na ovom uređaju. Pomaknut komad ima približno svjetlo i sjenu, a izvorni raspored točno izračunate.</li>
 <li><b>TV 65"</b>: na 2,7 m od kauča daje ~30° vidnog polja i pokriva ~2/3 Lakea.</li>
 <li><b>Pod</b> je usklađen s tvojim pravim laminatom iz videa (srednji topli hrast, duge daske).</li>
-<li><b>Natural oak</b> na Prostoria drvu (tvoj izbor): svijetli hrast razbija tamne mase Lakea, keramike i bronce i drži prostor prozračnim.</li>
+<li><b>Natural oak</b> na Prostoria drvu (tvoj izbor), prema njihovoj službenoj teksturi Oak Nature: svijetli hrast razbija tamne mase Lakea, keramike i bronce i drži prostor prozračnim.</li>
 <li><b>Onda u smeđoj</b> (tvoj izbor): veže se na broncu stola i stolica i na tamno drvo Lakea. Gumbom <b>Onda</b> usporedi s terakotom i dimnom crnom.</li>
 <li><b>Bijele lanene zavjese</b> od stropa do poda, koji lagano dodiruju, na svim prozorima, s vodilicom skrivenom u stropu: raspršuju danje svjetlo i smiruju velike staklene plohe.</li>
 <li><b>Bez Polygon fotelje</b> (tvoja odluka): u kutu između prozora i balkonskih vrata stoji <b>IKEA Økensand</b> podna lampa (154 cm, plisirano bijelo sjenilo, noge od bukve).</li>
@@ -161,7 +162,7 @@ html.rot #edit{left:auto;right:10px;width:350px;margin:0}html.rot.edit #joy{bott
 <li><b>Gornji elementi i kut uz prozor</b>: fronte 82 i 64 cm iznad ploče i 86 cm iznad sudopera podižu se, s fugom na 200 cm oko cijele kuhinje. Hrastova polica je na 150 cm, s LED trakom i aparatom za kavu ispod. Sve na polici je niže od prozorske klupčice (182 cm), pa se prozor može otvoriti.</li>
 <li><b>Donja etaža</b> (prema tlocrtu, kota −2,90): U-stepenice s 15 stepenika po 19,3 cm i zavojnim gazištima, hodnik 200 cm, dvije spavaće sobe 396 × 360 i 400 × 360 cm s kliznim vratima 220/240 na terasu i kupaonica 220 × 225 cm. Ostavljena je kakva jest, bez namještaja. Ispravio sam i gornju etažu na stvarnu dubinu od 580 cm, pa su sjeverni zid i kuhinja 20 cm sjevernije.</li>
 <li><b>Detalji iz tvojih fotografija i videa</b>: pod je preuzet s fotografije (daske 20 × 120 cm, svijetle fuge, smjer istok-zapad), tamna drvena gazišta s nosom preko bijelih čela, PVC prozori s kvakama i spuštenim roletama, bijele letvice 7 cm, klima, alarm, senzori, utičnice i prekidači, kupaonica s kadom, stijenkom i ormarićem, terasa sa staklenom ogradom. Mjere utičnica i sitnih detalja očitane su s fotografija. Pogled kroz prozor je ilustracija.</li>
-<li><b>Kauč: ravna Prostoria Aire 110</b>, 230 × 98 × 72 cm, bez taburea. Stolić je na sredini između kauča i Lakea, s oko 46 cm do svakoga. Gumbom <b>Kauč</b> usporedi s ravnim Matchom XL 240 × 100 × 70, Matchom L s ležaljkom 165, Matchom XL s ležaljkom 175 i Aire s ležaljkom 230 × 188 × 72. Kauči su prema tvorničkim 3D modelima i kataloškim mjerama. Sve je nacrtano u istoj tkanini.</li>
+<li><b>Kauč: ravna Prostoria Aire 110</b>, 230 × 98 × 72 cm, bez taburea. Na sredini između kauča i Lakea stoji <b>Prostoria Tinker</b> 90 × 60 × 37 cm, s oko 52 cm do svakoga, nacrtan prema tehničkom listu. Gumbom <b>Stolić</b> usporedi hrast, crni hrast i Polygon Ø72. Gumbom <b>Kauč</b> usporedi s ravnim Matchom XL 240 × 100 × 70, Matchom L s ležaljkom 165, Matchom XL s ležaljkom 175 i Aire s ležaljkom 230 × 188 × 72. Kauči su prema tvorničkim 3D modelima i kataloškim mjerama. Sve je nacrtano u istoj tkanini.</li>
 <li><b>Kauč i jastuci</b>: Prostoria Orsetto 01/2, ton i petlje preuzeti s fotografije uzorka.</li>
 <li><b>Regal Shtef 03</b>: Prostoria, 114 × 114 × 38 cm, iz njihova 3D modela, crni aluminij. Obješen je 45 cm od poda da utičnice ispod ostanu dostupne. Knjige i vaza su dekor.</li>
 <li><b>IKEA Dejsa</b>, 26 × 28 cm, stoji na donjoj, najdubljoj polici, a kabel ide u utičnicu ispod regala. U načinu Uredi vučeš je s police na policu.</li>
@@ -266,6 +267,7 @@ const weaveN = normalTex(256, (g, n) => { const R = rnd(5); for (let y = 0; y < 
 const linenN = normalTex(256, (g, n) => { const R = rnd(7); g.fillStyle = '#808080'; g.fillRect(0, 0, n, n); for (let x = 0; x < n; x++) { const v = 100 + R() * 110; g.fillStyle = `rgba(${v},${v},${v},.7)`; g.fillRect(x, 0, 1, n); } for (let y = 0; y < n; y += 3) { g.fillStyle = `rgba(255,255,255,${R() * 0.25})`; g.fillRect(0, y, n, 1); } }, 1.2);
 function woodTex(url) { const t = new THREE.TextureLoader().load(url); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; }
 const WOOD = {oak: {map: woodTex('oak.jpg'), name: 'natural oak', r: 0.6}, walnut: {map: woodTex('walnut.jpg'), name: 'european walnut', r: 0.5}};
+const OAKP = woodTex('oak_nature.jpg'); OAKP.repeat.set(1, .6);   // Prostoria's own Oak Nature texture (square tile, 120 cm): only for their pieces
 function rnd(a) { let s = a; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
 // ---------- materials ----------
@@ -298,7 +300,7 @@ const M = {
   frame: mat('#fafafa', {roughness: 0.5}), glass: new THREE.MeshPhysicalMaterial({color: C('#bcd3df'), roughness: 0.05, transmission: 0, transparent: true, opacity: 0.18}),
   doorW: mat('#efede9', {roughness: 0.6}), doorD: mat('#3a3d42', {roughness: 0.5}), stair: mat('#cfbfa3', {roughness: 0.7}),
   smoke: new THREE.MeshStandardMaterial({color: 0xffffff, map: ashTex, roughness: 0.6}), bronzeC: mat('#77695d', {roughness: 0.35}), black: mat('#1d1d1d', {roughness: 0.45, metalness: 0.4}),
-  walnut: mat('#7a5034', {roughness: 0.55}), oak: new THREE.MeshStandardMaterial({color: 0xffffff, map: WOOD.oak.map, roughness: 0.6}), cream: new THREE.MeshStandardMaterial({color: C('#ddd4c4'), roughness: 0.98, normalMap: boucleN, normalScale: new THREE.Vector2(0.75, 0.75)}), beige: mat('#cbbfae', {roughness: 0.5, metalness: 0.3}),
+  walnut: mat('#7a5034', {roughness: 0.55}), oak: new THREE.MeshStandardMaterial({color: 0xffffff, map: OAKP, roughness: 0.6}), cream: new THREE.MeshStandardMaterial({color: C('#ddd4c4'), roughness: 0.98, normalMap: boucleN, normalScale: new THREE.Vector2(0.75, 0.75)}), beige: mat('#cbbfae', {roughness: 0.5, metalness: 0.3}),
   rug: new THREE.MeshStandardMaterial({map: rugTex, roughness: 1, normalMap: pileN, normalScale: new THREE.Vector2(0.6, 0.6)}), red: new THREE.MeshStandardMaterial({color: C('#a8402e'), roughness: 0.93, normalMap: weaveN, normalScale: new THREE.Vector2(0.3, 0.3)}), hemp: new THREE.MeshStandardMaterial({color: C('#dcd3c4'), roughness: 0.98, normalMap: boucleN, normalScale: new THREE.Vector2(0.9, 0.9)}),
   pot: mat('#4a4540', {roughness: 0.85}), potT: mat('#b8a99a', {roughness: 0.92}), paper: mat('#e9e4da', {roughness: 0.9}),
   darkCer: new THREE.MeshStandardMaterial({color: 0xffffff, map: woodTex('ceramic.jpg'), roughness: 0.32}), // Calligaris bronze ceramic (user's swatch)
@@ -618,7 +620,7 @@ function psLamp() {                      // built after the light bake: it takes
   psG.traverse(m => { m.userData.noBake = true; }); psG.children.slice(c0).forEach(m => { m.castShadow = true; });
 }
 const LAMPE = [['ps', 'IKEA PS 2026'], ['arigato', 'Arigato'], ['nymane', 'Nymåne']];
-let floorLamp = 'nymane', sofaPick = 0;   // sofa: 0 Aire, 1 Match XL, 2 Match L with the chaise longue 165, 3 Match XL with the chaise longue 175, 4 Aire 110 with the chaise longue 188
+let floorLamp = 'nymane', sofaPick = 0, tablePick = 1;   // table: 0 Polygon, 1 Tinker 90 x 60 natural oak, 2 Tinker black oak; sofa: 0 Aire, 1 Match XL, 2 Match L with the chaise longue 165, 3 Match XL with the chaise longue 175, 4 Aire 110 with the chaise longue 188
 function syncFloorLamp() { nymG.visible = floorLamp === 'nymane'; ariG.visible = floorLamp === 'arigato'; psG.visible = floorLamp === 'ps'; const b = document.getElementById('bFloor'); if (b) b.textContent = 'Podna: ' + LAMPE.find(l => l[0] === floorLamp)[1]; const a = floorLamp === 'ps' ? [PS.sx, PS.sy, 116] : window.__ariShade; ari.position.copy(P3(...a)); ari.target.position.copy(P3(a[0], a[1], 0)); setLight(); }
 
 // dining: Silhouette + Oleandro
@@ -1088,13 +1090,14 @@ document.getElementById('tidalDim').oninput = e => { tidalDim = e.target.value /
 document.querySelectorAll('#lampRow button[data-lamp]').forEach(b => b.onclick = () => { const k = b.dataset.lamp;
   if (k === 'all' || k === 'none') for (const q in lampOn) lampOn[q] = k === 'all'; else lampOn[k] = !lampOn[k]; setLight(); });
 let wood = 'oak';
-function syncWood() { const w = WOOD[wood]; M.oak.map = w.map; M.oak.roughness = w.r; M.oak.needsUpdate = true; document.getElementById('bWood').textContent = 'Drvo: ' + w.name; }
+function syncWood() { const w = WOOD[wood]; M.oak.map = wood === 'oak' ? OAKP : w.map; M.oak.roughness = w.r; M.oak.needsUpdate = true; document.getElementById('bWood').textContent = 'Drvo: ' + w.name; }
 document.getElementById('bWood').onclick = () => { wood = wood === 'oak' ? 'walnut' : 'oak'; syncWood(); };
 function syncTv() { for (const k in tvG) tvG[k].visible = +k === tvSize; document.getElementById('bTv').textContent = 'TV: ' + TVS[tvSize].label; }
 document.getElementById('bInfo').onclick = () => { const p = document.getElementById('info'); p.style.display = p.style.display === 'none' ? 'block' : 'none'; };
 document.getElementById('bTidal').onclick = () => { tidalSize = tidalSize === 60 ? 45 : 60; syncTidal(); ED.sync(); };
 document.getElementById('bFloor').onclick = () => { floorLamp = LAMPE[(LAMPE.findIndex(l => l[0] === floorLamp) + 1) % LAMPE.length][0]; syncFloorLamp(); ED.sync(); };
 document.getElementById('bSofa').onclick = () => ED.sofa();
+document.getElementById('bTable').onclick = () => ED.table();
 document.getElementById('bTv').onclick = () => { tvSize = tvSize === 55 ? 65 : 55; syncTv(); ED.sync(); };
 document.getElementById('bPic').onclick = () => ED.wallArt();
 document.getElementById('bShelf').onclick = () => ED.wallShelf((ED.wallNo() + 1) % 4);
@@ -1182,16 +1185,16 @@ document.getElementById('bFull').onclick = async () => {
 };
 
 const KEY = 'stan-setnja-v1';
-const snap = () => ({x: st.x, y: st.y, z: st.z, yaw: st.yaw, pitch: st.pitch, sit: st.sit, evening, curt: curtains.visible, wood, tv: tvSize, onda: ondaIx, tidal: tidalSize, floor: floorLamp, sofa: sofaPick, lamps: {...lampOn}, dim: tidalDim, kit: kitIx});
+const snap = () => ({x: st.x, y: st.y, z: st.z, yaw: st.yaw, pitch: st.pitch, sit: st.sit, evening, curt: curtains.visible, wood, tv: tvSize, onda: ondaIx, tidal: tidalSize, floor: floorLamp, sofa: sofaPick, table: tablePick, lamps: {...lampOn}, dim: tidalDim, kit: kitIx});
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(snap())); } catch (e) {} };
 setInterval(save, 3000); addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 const boot = d => {
   try { const iz = +localStorage.getItem('stan-izbor') || 0; if (iz < 4) { if (d && typeof d.x === 'number') d = {...d, onda: 0, ...(iz < 3 ? {floor: 'arigato', kit: 2} : {})}; ondaIx = 0; if (iz < 3) { floorLamp = 'arigato'; kitIx = 2; } } if (iz < 5) { floorLamp = 'ps'; if (d) d.floor = 'ps'; } if (iz < 6) { floorLamp = 'nymane'; if (d) { d.floor = 'nymane'; } localStorage.setItem('stan-izbor', '6'); } if (iz < 7) { sofaPick = 0; if (d) d.sofa = 0; localStorage.setItem('stan-izbor', '7'); } } catch (e) {}
-  if (d && typeof d.x === 'number') { Object.assign(st, {x: d.x, y: d.y, yaw: d.yaw, pitch: d.pitch, sit: !!d.sit, z: typeof d.z === 'number' ? d.z : 0}); camZ = st.z; evening = !!d.evening; if (d.curt === false) curtains.visible = false; if (d.wood) wood = d.wood; if (d.tv === 55 || d.tv === 65) tvSize = d.tv; if (d.onda >= 0 && d.onda < ONDA.length) ondaIx = d.onda; if (d.tidal === 45 || d.tidal === 60) tidalSize = d.tidal; if (LAMPE.some(l => l[0] === d.floor)) floorLamp = d.floor; if ([0, 1, 2, 3, 4].includes(d.sofa)) sofaPick = d.sofa; if (d.dim > 0) tidalDim = d.dim; if (d.kit >= 0 && d.kit < KIT.length) kitIx = d.kit; if (d.lamps) { for (const k in lampOn) lampOn[k] = !!d.lamps[k]; } else for (const k in lampOn) lampOn[k] = evening; }
+  if (d && typeof d.x === 'number') { Object.assign(st, {x: d.x, y: d.y, yaw: d.yaw, pitch: d.pitch, sit: !!d.sit, z: typeof d.z === 'number' ? d.z : 0}); camZ = st.z; evening = !!d.evening; if (d.curt === false) curtains.visible = false; if (d.wood) wood = d.wood; if (d.tv === 55 || d.tv === 65) tvSize = d.tv; if (d.onda >= 0 && d.onda < ONDA.length) ondaIx = d.onda; if (d.tidal === 45 || d.tidal === 60) tidalSize = d.tidal; if (LAMPE.some(l => l[0] === d.floor)) floorLamp = d.floor; if ([0, 1, 2, 3, 4].includes(d.sofa)) sofaPick = d.sofa; if ([0, 1, 2].includes(d.table)) tablePick = d.table; if (d.dim > 0) tidalDim = d.dim; if (d.kit >= 0 && d.kit < KIT.length) kitIx = d.kit; if (d.lamps) { for (const k in lampOn) lampOn[k] = !!d.lamps[k]; } else for (const k in lampOn) lampOn[k] = evening; }
   syncSit(); setLight(); syncCurt(); syncWood(); syncTv(); paintOnda(); syncTidal(); syncFloorLamp(); syncKit();
 };
 let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
-boot(saved); if (sofaPick) fetch(['', 'match.json', 'match_l.json', 'match_xl.json', 'aire_l.json'][sofaPick]).catch(() => {});
+boot(saved); if (sofaPick) fetch(['', 'match.json', 'match_l.json', 'match_xl.json', 'aire_l.json'][sofaPick]).catch(() => {}); if (tablePick) fetch('tinker.json').catch(() => {});
 
 
 // ---------- "Uredi": move, turn, remove and add furniture ----------
@@ -1340,7 +1343,7 @@ const ED = (() => {
     for (const it of items) { const q = o.i && o.i[it.id]; if (q && q.slice(0, 4).every(num)) Object.assign(it, {x: q[0], y: q[1], z: q[2], r: q[3], on: !!q[4]}); else Object.assign(it, it.orig, {on: true}); it.hid = false; if (it.id === 'otok') island(it); place(it); }
     (Array.isArray(o.a) ? o.a : []).slice(0, 80).forEach(q => { if (![q.x, q.y, q.z, q.r].every(num)) return; const it = q.k && KINDS[q.k] ? make(q.k, Array.isArray(q.d) && q.d.every(num) ? q.d : null, q.c | 0) : q.s && items.some(i => i.id === q.s && i.orig) ? copy(items.find(i => i.id === q.s)) : null; if (it) { Object.assign(it, {x: q.x, y: q.y, z: q.z, r: q.r}); place(it); } });
     { const n = items.find(i => i.kind === 'nisk'); if (!o.p && n && Math.abs(n.x - 577.4) < 1 && !items.some(isPic)) addWallPic(0); }   // layouts saved before pictures existed
-    return refresh(); }
+    onTable(); return refresh(); }
   function drop(it) { const k = items.indexOf(it); if (k >= 0) items.splice(k, 1); if (it.light) { it.g.remove(it.light); it.light = null; } eachMesh(it, m => { if (m.userData.lit) m.userData.lit.dispose(); }); scene.remove(it.g); }
   function mark() { undo.push(save()); if (undo.length > 60) undo.shift(); }
   function store() { try { const s = save(); if (s === BASE) localStorage.removeItem('stan-raspored'); else localStorage.setItem('stan-raspored', s); } catch (e) {} }
@@ -1578,13 +1581,23 @@ const ED = (() => {
   // it is fetched on the first tap, takes its light from the probes and then behaves like any other piece
   // third and fourth choice: Match L and XL with a chaise longue, 240 wide, 90 or 100 deep and 165 or 175 along the wall; the island steps aside for them
   let sofaIx = 0; const sofaReq = [], SOFE = [['Aire', 'Kauč Aire 110', 'Otok Aire 90'], ['Match', 'Kauč Match XL 240', 'Otok Match 83 × 100', 'match.json'], ['Match, ležaljka 165', 'Kauč Match L s ležaljkom 165', '', 'match_l.json', [[-39, -123, 51, 117], [-114, -4, -39, 117]]], ['Match XL, ležaljka 175', 'Kauč Match XL s ležaljkom 175', '', 'match_xl.json', [[-49, -123, 51, 117], [-124, -4, -49, 117]]], ['Aire, ležaljka 188', 'Kauč Aire 110 s ležaljkom 188', '', 'aire_l.json', [[-49, -117, 50, 117], [-139, -2, -49, 113]]]], isMatch = i => i > 0 && i < 4, AIRE_WALK = {sofa: DEF.sofa[5], otok: DEF.otok[5]};
-  async function loadMatch(ix) { const [d] = await Promise.all([fetch(SOFE[ix][3]).then(r => { if (!r.ok) throw 0; return r.json(); }), loadProbes()]), bin = b => Uint8Array.from(atob(b), c => c.charCodeAt(0)).buffer;
-    for (const id of ['sofa', 'otok']) { const it = items.find(i => i.id === id), neu = []; if (!it || !d[id]) continue;
-      for (const [k, m] of [[id, M.cream], [id + 'Base', M.black], [id + 'Plate', M.beige], [id + 'Legs', M.oak]]) { const q = d[k]; if (!q) continue; const p = new Int16Array(bin(q.p)), n = new Int8Array(bin(q.n)), a = new Uint8Array(bin(q.a)), P = new Float32Array(p.length), N = new Float32Array(p.length); for (let i = 0; i < p.length; i += 3) { P[i] = p[i] / 90 * S; P[i + 1] = p[i + 2] / 90 * S; P[i + 2] = -p[i + 1] / 90 * S; N[i] = n[i] / 127; N[i + 1] = n[i + 2] / 127; N[i + 2] = -n[i + 1] / 127; }
-        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('sao', new THREE.BufferAttribute(Float32Array.from(a, v => v / 255), 1)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(bin(q.i)), 1)); if (m === M.oak) smoothUV(g, 120, 72); else smoothUV(g, 5, 5);
-        const o = new THREE.Mesh(g, m); o.userData.match = ix; o.userData.noBake = true; o.visible = false; add(o, true, true, it.inner); neu.push(o); }
-      // light it once at its usual place: from then on that is its own shading, wherever it goes
-      const at = {x: it.x, y: it.y, z: it.z, r: it.r}; unlight(it); Object.assign(it, it.orig); place(it); relight(it); neu.forEach(o => { o.userData.b0 = o.geometry; o.userData.lit = null; }); unlight(it); Object.assign(it, at); place(it); } }
+  const J = u => Promise.all([fetch(u).then(r => { if (!r.ok) throw 0; return r.json(); }), loadProbes()]).then(a => a[0]), bin = b => Uint8Array.from(atob(b), c => c.charCodeAt(0)).buffer;
+  function fill(it, d, parts, tag, val) { const neu = [];
+    for (const [k, m] of parts) { const q = d[k]; if (!q) continue; const p = new Int16Array(bin(q.p)), n = new Int8Array(bin(q.n)), a = new Uint8Array(bin(q.a)), P = new Float32Array(p.length), N = new Float32Array(p.length); for (let i = 0; i < p.length; i += 3) { P[i] = p[i] / 90 * S; P[i + 1] = p[i + 2] / 90 * S; P[i + 2] = -p[i + 1] / 90 * S; N[i] = n[i] / 127; N[i + 1] = n[i + 2] / 127; N[i + 2] = -n[i + 1] / 127; }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('sao', new THREE.BufferAttribute(Float32Array.from(a, v => v / 255), 1)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(bin(q.i)), 1)); if (m === M.oak) smoothUV(g, 120, 72); else smoothUV(g, 5, 5);
+      if (k === 'stolicTop') { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, -P[i * 3 + 2] / S / 120, P[i * 3] / S / 72); }   // grain along the long side
+      const o = new THREE.Mesh(g, m); o.name = k; o.userData[tag] = val; o.userData.noBake = true; o.visible = false; add(o, true, true, it.inner); neu.push(o); }
+    // light it once at its usual place: from then on that is its own shading, wherever it goes
+    const at = {x: it.x, y: it.y, z: it.z, r: it.r}; unlight(it); Object.assign(it, it.orig); place(it); relight(it); neu.forEach(o => { o.userData.b0 = o.geometry; o.userData.lit = null; }); unlight(it); Object.assign(it, at); place(it); }
+  async function loadMatch(ix) { const d = await J(SOFE[ix][3]);
+    for (const id of ['sofa', 'otok']) { const it = items.find(i => i.id === id); if (it && d[id]) fill(it, d, [[id, M.cream], [id + 'Base', M.black], [id + 'Plate', M.beige], [id + 'Legs', M.oak]], 'match', ix); } }
+  // coffee table: Polygon or Prostoria Tinker 90 x 60 x 37 (drawn from the maker's technical drawing), long side along the sofa
+  let tableIx = 0, tinkReq = null; const STOL = [['Polygon', 'Stolić Polygon', 32, [36, 36]], ['Tinker hrast', 'Stolić Tinker 90 × 60', 36.7, [30, 45]], ['Tinker crni', 'Stolić Tinker 90 × 60, crni', 36.7, [30, 45]]];
+  function onTable() { const st = items.find(i => i.id === 'stolic'), z = STOL[tableIx][2]; if (st && st.on) for (const it of riders(st)) if (STOL.some(s => Math.abs(it.z - st.z - s[2]) < .8)) { it.z = st.z + z; place(it); } }
+  async function desk(ix = (tableIx + 1) % STOL.length) { if (!ready) return; const b = $('bTable'), it = items.find(i => i.id === 'stolic'); if (!it) return;
+    if (ix) { if (!tinkReq) { b.textContent = 'Stolić: učitavam…'; tinkReq = J('tinker.json').then(d => { M.oakB = mat('#1d1c1b', {roughness: .5}); M.oakB.onBeforeCompile = bakeHook; fill(it, d, [['stolicTop', M.oak], ['stolicLegs', M.black]], 'tink', 1); }); } try { await tinkReq; } catch (e) { tinkReq = null; b.textContent = 'Stolić: ' + STOL[tableIx][0]; note('Stolić se nije učitao, provjeri internet.'); return; } }
+    if (ix !== tableIx) { tableIx = tablePick = ix; undo.length = 0; it.name = STOL[ix][1]; it.walk = STOL[ix][3]; it.inner.children.forEach(m => { m.visible = !!m.userData.tink === !!ix; if (m.name === 'stolicTop') m.material = ix === 2 ? M.oakB : M.oak; }); size(it); onTable(); if (sel && !sel.on) select(null); }
+    b.textContent = 'Stolić: ' + STOL[tableIx][0]; await refresh(); draw(); renderer.shadowMap.needsUpdate = true; }
   async function sofa(ix = (sofaIx + 1) % SOFE.length) { if (!ready) return; const b = $('bSofa'); if (ix) { if (!sofaReq[ix]) { b.textContent = 'Kauč: učitavam…'; sofaReq[ix] = loadMatch(ix); } try { await sofaReq[ix]; } catch (e) { sofaReq[ix] = null; b.textContent = 'Kauč: ' + SOFE[sofaIx][0]; note('Taj kauč se nije učitao, provjeri internet.'); return; } }
     if (ix !== sofaIx) { const so = items.find(i => i.id === 'sofa'), k = +isMatch(ix) - +isMatch(sofaIx);    // the seat of a Match is 1.4 cm lower and its back leans a little further: the loose cushions follow
       if (k) for (const id of ['jastuk1', 'jastuk2']) { const it = items.find(i => i.id === id); if (!it) continue; const [x, y] = centre(it), v = rot(1.8 * k, 0, so.r); if (inside(so, x, y) && Math.abs(it.z - it.orig.z) < .5) { it.x += v[0]; it.y += v[1]; it.z -= 1.4 * k; } it.orig = {x: it.orig.x + 1.8 * k, y: it.orig.y, z: it.orig.z - 1.4 * k, r: 0}; place(it); }
@@ -1593,9 +1606,9 @@ const ED = (() => {
       sofaIx = sofaPick = ix; undo.length = 0; for (const id of ['sofa', 'otok']) { const it = items.find(i => i.id === id); if (!it) continue; const own = id === 'sofa' || !!SOFE[ix][2]; if (own) { it.name = SOFE[ix][id === 'sofa' ? 1 : 2]; it.walk = ix ? null : AIRE_WALK[id]; it.inner.children.forEach(m => { m.visible = (m.userData.match || 0) === ix; }); } if (id === 'sofa') it.parts = SOFE[ix][4] || null; else island(it); size(it); } if (sel && !sel.on) select(null); }
     b.textContent = 'Kauč: ' + SOFE[sofaIx][0]; await refresh(); draw(); renderer.shadowMap.needsUpdate = true; }
   function island(it) { if (!SOFE[sofaIx][2]) { if (it.on) { it.on = false; it.hid = true; } } else if (it.hid) { it.on = true; it.hid = false; } place(it); }   // put away by the chaise longue, not by the user: the saved layout keeps it
-  async function start() { split(); await tint().catch(e => console.warn('lampa', e)); mkCaps(); ready = true; wire(); edLamps = lamps; $('bEdit').disabled = false; ui(); let s = null; try { s = localStorage.getItem('stan-raspored'); } catch (e) {} const two = items.filter(i => i.id === 'sofa' || i.id === 'otok'), pick = sofaPick; if (pick) two.forEach(i => { i.inner.visible = false; }); try { await load(s || BASE); if (pick) await sofa(pick); } finally { two.forEach(i => { i.inner.visible = true; }); } renderer.shadowMap.needsUpdate = true; }
+  async function start() { split(); await tint().catch(e => console.warn('lampa', e)); mkCaps(); ready = true; wire(); edLamps = lamps; $('bEdit').disabled = false; ui(); let s = null; try { s = localStorage.getItem('stan-raspored'); } catch (e) {} const pick = sofaPick, tab = tablePick, two = items.filter(i => pick && (i.id === 'sofa' || i.id === 'otok') || tab && i.id === 'stolic'); two.forEach(i => { i.inner.visible = false; }); try { await load(s || BASE); if (pick) await sofa(pick); if (tab) await desk(tab); else $('bTable').textContent = 'Stolić: ' + STOL[0][0]; } finally { cache.clear(); two.forEach(i => { i.inner.visible = true; i.dk = ''; size(i); }); onTable(); if (two.length) await refresh(); } renderer.shadowMap.needsUpdate = true; }
   new ResizeObserver(() => document.documentElement.style.setProperty('--edh', $('edit').offsetHeight + 'px')).observe($('edit'));
-  return {sofa, wallShelf, wallNo, wallArt, wallPic, picOn, land, levelStep, prof, solid, rack, fit1, rackOf, place, shSwap, shLoad, spotWall, shPick, start, split, hits, camera, items, select, refresh, setPlan, save, load, make, copy, spot, remove, turn, nudge, loadProbes, cube: (x, y, z) => { const f = sampler(x, y, false); return [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map(d => Array.from(f(x, y, z, ...d))); }, kut: () => { items.forEach(i => { if (i.kind === 'kutak') build(i); }); refresh(); draw(); }, sync: () => { if (ready) { items.forEach(i => { if (!i.kind) { const a = i.r; size(i); } }); if (edited) refresh(); draw(); } }, get plan() { return plan; }, get sel() { return sel; }, go: (it, x, y) => go(it, x, y, riders(it)), pick};
+  return {sofa, table: desk, wallShelf, wallNo, wallArt, wallPic, picOn, land, levelStep, prof, solid, rack, fit1, rackOf, place, shSwap, shLoad, spotWall, shPick, start, split, hits, camera, items, select, refresh, setPlan, save, load, make, copy, spot, remove, turn, nudge, loadProbes, cube: (x, y, z) => { const f = sampler(x, y, false); return [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map(d => Array.from(f(x, y, z, ...d))); }, kut: () => { items.forEach(i => { if (i.kind === 'kutak') build(i); }); refresh(); draw(); }, sync: () => { if (ready) { items.forEach(i => { if (!i.kind) { const a = i.r; size(i); } }); if (edited) refresh(); draw(); } }, get plan() { return plan; }, get sel() { return sel; }, go: (it, x, y) => go(it, x, y, riders(it)), pick};
 })();
 
 // ---------- "Kuhinja": every front opens (tap), with the inside of the cabinets and Blum fittings ----------
