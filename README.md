@@ -19,7 +19,7 @@ Na Androidu otvori link u Chromeu, otvori izbornik **⋮** i odaberi **Dodaj na 
 | Brzi skok | gumbi Ulaz, Kauč i stolić, Sofa, TV zid, Blagovaonica, Kuhinja | isto |
 
 **Glavni gumbi:**
-- **Uredi** otvara uređivanje: dodirni komad i povuci ga, okreni, kopiraj ili ukloni. **+ Dodaj** ubacuje nove komade (krevet, ormar, komoda, stol…) po tvojim mjerama, a **Tlocrt** prikazuje etažu odozgo. Razmaci do zidova i drugih komada pišu u centimetrima. Gumb **Regal** u opcijama na istom zidu mijenja Shtef 03 i Kave Home Adumu (100 × 40 × 65,5 cm) u tamnom hrastu, hrastu i bordo laku. Uz Adumu dolazi slika 70 × 100 cm, a gumb **Slika** mijenja motiv ili je miče. Početni izgled ima tamnu Adumu sa slikom, fikus, Arigato i kuhinju u greigeu. Regalu Shtef mijenjaš kompoziciju i visinu od poda, a male stvari vučeš s police na policu ako po visini stanu.
+- **Uredi** otvara uređivanje: dodirni komad i povuci ga, okreni, kopiraj ili ukloni. **+ Dodaj** ubacuje nove komade (krevet, ormar, komoda, stol…) po tvojim mjerama, a **Tlocrt** prikazuje etažu odozgo. Razmaci do zidova i drugih komada pišu u centimetrima. Gumb **Regal** u opcijama na istom zidu mijenja Shtef 03 i Kave Home Adumu (100 × 40 × 65,5 cm) u tamnom hrastu, hrastu i bordo laku. Uz Adumu dolazi slika 70 × 100 cm, a gumb **Slika** mijenja motiv ili je miče. Početni izgled ima Match XL s ležaljkom, bordo Adumu sa slikom, fikus, Nymåne i kuhinju u greigeu. Regalu Shtef mijenjaš kompoziciju i visinu od poda, a male stvari vučeš s police na policu ako po visini stanu.
 - **Večer / Dan** mijenja dnevno svjetlo i večernju rasvjetu.
 - **Sjedni** spušta pogled na visinu sjedenja.
 - **Odluke** prikazuje popis odluka o uređenju s obrazloženjem.
@@ -37,7 +37,8 @@ U kuhinji **dodirni ladicu, vrata ili uređaj** da se otvori (na računalu klik 
 
 **Opcije ▾** sadrži izbore:
 - Tidal 60 / 45
-- podna lampa Arigato / Nymåne
+- podna lampa Nymåne / IKEA PS 2026 / Arigato
+- kauč: Match XL s ležaljkom 175 / Aire / Match XL / Match L s ležaljkom 165
 - TV 55" / 65"
 - boja lampi Onda
 - drvo: natural oak / european walnut
@@ -50,8 +51,8 @@ Postavke se pamte na uređaju (lokalno u pregledniku).
 
 | Prostor | Komad |
 |---|---|
-| Dnevni boravak | Prostoria Aire 110 trosjed i Aire 90 otok na bazi L1, tkanina Orsetto 01/2 |
-| | za usporedbu: Prostoria Match XL 240 × 100 i otok 83 × 100, te Match L i XL s ležaljkom, 240 × 165 i 240 × 175 (gumb „Kauč”) |
+| Dnevni boravak | Prostoria Match XL s ležaljkom, 240 × 100, ležaljka 175, tkanina Orsetto 01/2 |
+| | za usporedbu: Aire 110 s otokom 90, Match XL 240 × 100 s otokom 83 × 100 i Match L s ležaljkom 240 × 165 (gumb „Kauč”) |
 | | Prostoria Polygon stolić Ø72 |
 | | Linie Design Asko tepih 200 × 300, Steel |
 | TV zid | Calligaris Lake 225 (CS6076-7), P12 Smoke, keramička ploča Bronze |
@@ -60,7 +61,7 @@ Postavke se pamte na uređaju (lokalno u pregledniku).
 | | 6 × Calligaris Oleandro, Hemp (šesta stoji u ulazu) |
 | Rasvjeta | Lodes Tidal 60, champagne, s dimmerom |
 | | Grupa Onda × 2 |
-| | Grupa Arigato |
+| | IKEA Nymåne, 3 reflektora |
 | | IKEA Økensand |
 | Ostalo | bijele lanene zavjese, pod usklađen s postojećim laminatom |
 
