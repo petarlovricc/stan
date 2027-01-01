@@ -154,7 +154,7 @@ html.rot #edit{left:auto;right:10px;width:350px;margin:0}html.rot.edit #joy{bott
 <li><b>Bijele lanene zavjese</b> od stropa do poda, koji lagano dodiruju, na svim prozorima, s vodilicom skrivenom u stropu: raspršuju danje svjetlo i smiruju velike staklene plohe.</li>
 <li><b>Bez Polygon fotelje</b> (tvoja odluka): u kutu između prozora i balkonskih vrata stoji <b>IKEA Økensand</b> podna lampa (154 cm, plisirano bijelo sjenilo, noge od bukve).</li>
 <li><b>TV kut u toplom sivkastom bežu</b> (oko #E0D9CE, mat, periva boja): zid s televizorom, zid uz ležaljku i komad iza Økensanda do zavjese, nijansu tamniji od ostalih. Zajedno oko 17,5 m².</li>
-<li><b>Tepih Linie Design Asko, Taupe</b>, 200 × 300 cm (šifra 20423036): tkanje i boja iz proizvođačeve fotografije. Topliji od ranijeg Steela pa se veže na bež zidove i kauč. Gumbom <b>Tepih</b> usporedi oba.</li>
+<li><b>Tepih Linie Design Asko, Taupe</b>, 200 × 300 cm (šifra 20423036). Topao prošaran ton odvaja svijetli kauč od poda. Gumbom <b>Tepih</b> usporedi sa Steelom, koji je svjetliji i mirniji. Oba tkanja i boje su iz proizvođačevih fotografija, a veličina petlji je procjena.</li>
 <li><b>Slika uz ležaljku</b>: 140 × 100 cm, platno bez stakla u tankom tamnosmeđem okviru, donji rub na 106 cm. Autorski motiv nacrtan za ovu sobu: oble forme kao Mushroom, Varmblixt i Tidal, a mala bordo točka veže se na regal. Gumbom <b>Slika uz kauč</b> je makneš.</li>
 <li><b>IKEA Varmblixt</b> (pametna bijela, Ø30 × 12 cm, 180 lm, 59,99 €) na lijevom kraju Lakea: meko svjetlo pokraj televizora navečer. Gumbom <b>Lake</b> vratiš knjige na njezino mjesto.</li>
 <li><b>Dekor</b>: visoka vaza s granama na lijevom kraju Lakea (ne zaklanja ekran), knjiga i crna zdjelica na stoliću, niska keramička zdjela na stolu.</li>
@@ -551,10 +551,11 @@ let tvSize = 65;
 { const tx = woodTex('tvscreen.jpg'); tx.wrapS = tx.wrapT = THREE.ClampToEdgeWrapping; for (const k in tvG) tvG[k].children[1].material = M.tvScreen; M.tvScreen.map = tx; M.tvScreen.emissiveMap = tx; M.tvScreen.needsUpdate = true; }
 // rug
 box(55, 60, 0, 255, 360, 1.2, M.rug, furn, false);
-// Asko Taupe from the maker's photo of the weave (loops about 8 mm), with the plain woven band on both short ends; Steel stays as the other colour
-const askoT = woodTex('asko_taupe.jpg'); askoT.repeat.set(200 / 20.3, 300 / 44.1); M.rugB = mat('#bbaa97', {roughness: 1, normalMap: M.rug.normalMap, normalScale: new THREE.Vector2(.35, .35)}); M.rugB.onBeforeCompile = bakeHook;
-const rugEnds = [[59.95, 64], [356, 360.05]].map(y => { const b = box(54.95, y[0], 0, 255.05, y[1], 1.34, M.rugB, furn, false); b.userData.noBake = true; return b; });
-function setRug() { const t = rugPick === 'taupe'; M.rug.map = t ? askoT : rugTex; M.rug.normalScale.setScalar(t ? .25 : .6); M.rug.needsUpdate = true; rugEnds.forEach(b => { b.visible = t; }); document.getElementById('bRug').textContent = 'Tepih: ' + (t ? 'Taupe' : 'Steel'); }
+// Asko Taupe and Steel from the maker's photos of the weave, both at the same scale (loops about 8 mm, warp along the length), with the plain woven band on the short ends
+const askoTex = (u, w, l) => { const t = woodTex(u); t.repeat.set(200 / w, 300 / l); return t; }, ASKO = {taupe: ['Taupe', askoTex('asko_taupe.jpg', 44.1, 20.3), '#bbaa97'], steel: ['Steel', askoTex('asko_steel.jpg', 16.5, 45.1), '#b3a494']};
+M.rugB = mat('#bbaa97', {roughness: 1, normalMap: M.rug.normalMap, normalScale: new THREE.Vector2(.35, .35)}); M.rugB.onBeforeCompile = bakeHook; M.rug.normalScale.setScalar(.25);
+const rugEnds = [[59.95, 65.3], [354.7, 360.05]].map(y => { const b = box(54.95, y[0], 0, 255.05, y[1], 1.34, M.rugB, furn, false); b.userData.noBake = true; return b; });
+function setRug() { const a = ASKO[rugPick]; M.rug.map = a[1]; M.rug.needsUpdate = true; M.rugB.color.copy(C(a[2])); document.getElementById('bRug').textContent = 'Tepih: ' + a[0]; }
 // ottoman Aire 90 on L1
 // ottoman base plate: real Aire L1 mesh (data.json basePlate)
 { const sh = new THREE.Shape(); const w = 0.89, r = 0.07, x0 = -w / 2, y0 = -w / 2;
