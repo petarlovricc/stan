@@ -79,6 +79,7 @@ html.rot #views,#x{flex-wrap:wrap;overflow:visible} html.rot #top h1{display:non
     <button id="bWood">Drvo: natural oak</button>
     <button id="bKit">Kuhinja gore: hrast</button>
     <button id="bKo">Kuhinja: otvori sve</button>
+    <button id="bRug">Tepih: Taupe</button>
     <button id="bVarm">Lake: Varmblixt</button>
     <button id="bShelf">Regal: Shtef 03</button>
     <button id="bSide">Slika uz kauč: da</button>
@@ -153,6 +154,7 @@ html.rot #edit{left:auto;right:10px;width:350px;margin:0}html.rot.edit #joy{bott
 <li><b>Bijele lanene zavjese</b> od stropa do poda, koji lagano dodiruju, na svim prozorima, s vodilicom skrivenom u stropu: raspršuju danje svjetlo i smiruju velike staklene plohe.</li>
 <li><b>Bez Polygon fotelje</b> (tvoja odluka): u kutu između prozora i balkonskih vrata stoji <b>IKEA Økensand</b> podna lampa (154 cm, plisirano bijelo sjenilo, noge od bukve).</li>
 <li><b>TV kut u toplom sivkastom bežu</b> (oko #E0D9CE, mat, periva boja): zid s televizorom, zid uz ležaljku i komad iza Økensanda do zavjese, nijansu tamniji od ostalih. Zajedno oko 17,5 m².</li>
+<li><b>Tepih Linie Design Asko, Taupe</b>, 200 × 300 cm (šifra 20423036): tkanje i boja iz proizvođačeve fotografije. Topliji od ranijeg Steela pa se veže na bež zidove i kauč. Gumbom <b>Tepih</b> usporedi oba.</li>
 <li><b>Slika uz ležaljku</b>: 140 × 100 cm, platno bez stakla u tankom tamnosmeđem okviru, donji rub na 106 cm. Autorski motiv nacrtan za ovu sobu: oble forme kao Mushroom, Varmblixt i Tidal, a mala bordo točka veže se na regal. Gumbom <b>Slika uz kauč</b> je makneš.</li>
 <li><b>IKEA Varmblixt</b> (pametna bijela, Ø30 × 12 cm, 180 lm, 59,99 €) na lijevom kraju Lakea: meko svjetlo pokraj televizora navečer. Gumbom <b>Lake</b> vratiš knjige na njezino mjesto.</li>
 <li><b>Dekor</b>: visoka vaza s granama na lijevom kraju Lakea (ne zaklanja ekran), knjiga i crna zdjelica na stoliću, niska keramička zdjela na stolu.</li>
@@ -549,6 +551,10 @@ let tvSize = 65;
 { const tx = woodTex('tvscreen.jpg'); tx.wrapS = tx.wrapT = THREE.ClampToEdgeWrapping; for (const k in tvG) tvG[k].children[1].material = M.tvScreen; M.tvScreen.map = tx; M.tvScreen.emissiveMap = tx; M.tvScreen.needsUpdate = true; }
 // rug
 box(55, 60, 0, 255, 360, 1.2, M.rug, furn, false);
+// Asko Taupe from the maker's photo of the weave (loops about 8 mm), with the plain woven band on both short ends; Steel stays as the other colour
+const askoT = woodTex('asko_taupe.jpg'); askoT.repeat.set(200 / 20.3, 300 / 44.1); M.rugB = mat('#bbaa97', {roughness: 1, normalMap: M.rug.normalMap, normalScale: new THREE.Vector2(.35, .35)}); M.rugB.onBeforeCompile = bakeHook;
+const rugEnds = [[59.95, 64], [356, 360.05]].map(y => { const b = box(54.95, y[0], 0, 255.05, y[1], 1.34, M.rugB, furn, false); b.userData.noBake = true; return b; });
+function setRug() { const t = rugPick === 'taupe'; M.rug.map = t ? askoT : rugTex; M.rug.normalScale.setScalar(t ? .25 : .6); M.rug.needsUpdate = true; rugEnds.forEach(b => { b.visible = t; }); document.getElementById('bRug').textContent = 'Tepih: ' + (t ? 'Taupe' : 'Steel'); }
 // ottoman Aire 90 on L1
 // ottoman base plate: real Aire L1 mesh (data.json basePlate)
 { const sh = new THREE.Shape(); const w = 0.89, r = 0.07, x0 = -w / 2, y0 = -w / 2;
@@ -627,7 +633,7 @@ function psLamp() {                      // built after the light bake: it takes
   psG.traverse(m => { m.userData.noBake = true; }); psG.children.slice(c0).forEach(m => { m.castShadow = true; });
 }
 const LAMPE = [['ps', 'IKEA PS 2026'], ['arigato', 'Arigato'], ['nymane', 'Nymåne']];
-let floorLamp = 'nymane', sofaPick = 4, tablePick = 10;   // table: 0 Polygon, 1 Tinker 90 x 60 natural oak, 2 Tinker black oak, 3 Tinker 70 x 70 in bronze smoked glass, 4 Calligaris Twins CS5156-A matt bronze with the bronze ceramic top, 5 Twins CS5156-B, 6 B + A, 7 Twins CS5156-C, 8 C + A, 9 Calligaris Mushroom CS5140-B, P12 smoke veneer with the annealed bronze glass, 10 Mushroom CS5140-C; sofa: 0 Aire, 1 Match XL, 2 Match L with the chaise longue 165, 3 Match XL with the chaise longue 175, 4 Aire 110 with the chaise longue 188
+let floorLamp = 'nymane', sofaPick = 4, tablePick = 10, rugPick = 'taupe';   // table: 0 Polygon, 1 Tinker 90 x 60 natural oak, 2 Tinker black oak, 3 Tinker 70 x 70 in bronze smoked glass, 4 Calligaris Twins CS5156-A matt bronze with the bronze ceramic top, 5 Twins CS5156-B, 6 B + A, 7 Twins CS5156-C, 8 C + A, 9 Calligaris Mushroom CS5140-B, P12 smoke veneer with the annealed bronze glass, 10 Mushroom CS5140-C; sofa: 0 Aire, 1 Match XL, 2 Match L with the chaise longue 165, 3 Match XL with the chaise longue 175, 4 Aire 110 with the chaise longue 188
 function syncFloorLamp() { nymG.visible = floorLamp === 'nymane'; ariG.visible = floorLamp === 'arigato'; psG.visible = floorLamp === 'ps'; const b = document.getElementById('bFloor'); if (b) b.textContent = 'Podna: ' + LAMPE.find(l => l[0] === floorLamp)[1]; const a = floorLamp === 'ps' ? [PS.sx, PS.sy, 116] : window.__ariShade; ari.position.copy(P3(...a)); ari.target.position.copy(P3(a[0], a[1], 0)); setLight(); }
 
 // dining: Silhouette + Oleandro
@@ -1118,6 +1124,7 @@ document.getElementById('bTable').onclick = () => ED.table();
 document.getElementById('bTwins').onclick = () => ED.twins();
 document.getElementById('bTv').onclick = () => { tvSize = tvSize === 55 ? 65 : 55; syncTv(); ED.sync(); };
 document.getElementById('bPic').onclick = () => ED.wallArt();
+document.getElementById('bRug').onclick = () => { rugPick = rugPick === 'taupe' ? 'steel' : 'taupe'; setRug(); setLight(); };
 document.getElementById('bSide').onclick = () => ED.sideArt();
 document.getElementById('bVarm').onclick = () => ED.varm();
 document.getElementById('bShelf').onclick = () => ED.wallShelf((ED.wallNo() + 1) % 4);
@@ -1205,13 +1212,13 @@ document.getElementById('bFull').onclick = async () => {
 };
 
 const KEY = 'stan-setnja-v1';
-const snap = () => ({x: st.x, y: st.y, z: st.z, yaw: st.yaw, pitch: st.pitch, sit: st.sit, evening, curt: curtains.visible, wood, tv: tvSize, onda: ondaIx, tidal: tidalSize, floor: floorLamp, sofa: sofaPick, table: tablePick, lamps: {...lampOn}, dim: tidalDim, kit: kitIx});
+const snap = () => ({x: st.x, y: st.y, z: st.z, yaw: st.yaw, pitch: st.pitch, sit: st.sit, evening, curt: curtains.visible, wood, tv: tvSize, onda: ondaIx, tidal: tidalSize, floor: floorLamp, sofa: sofaPick, table: tablePick, rug: rugPick, lamps: {...lampOn}, dim: tidalDim, kit: kitIx});
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(snap())); } catch (e) {} };
 setInterval(save, 3000); addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 const boot = d => {
   try { const iz = +localStorage.getItem('stan-izbor') || 0; if (iz < 4) { if (d && typeof d.x === 'number') d = {...d, onda: 0, ...(iz < 3 ? {floor: 'arigato', kit: 2} : {})}; ondaIx = 0; if (iz < 3) { floorLamp = 'arigato'; kitIx = 2; } } if (iz < 5) { floorLamp = 'ps'; if (d) d.floor = 'ps'; } if (iz < 6) { floorLamp = 'nymane'; if (d) { d.floor = 'nymane'; } localStorage.setItem('stan-izbor', '6'); } if (iz < 7) { sofaPick = 0; if (d) d.sofa = 0; localStorage.setItem('stan-izbor', '7'); } if (iz < 8) { sofaPick = 0; tablePick = 7; if (d) { d.sofa = 0; d.table = 7; } localStorage.setItem('stan-izbor', '8'); } if (iz < 9) { sofaPick = 4; if (d) d.sofa = 4; localStorage.setItem('stan-izbor', '9'); } if (iz < 10) { tablePick = 10; if (d) d.table = 10; localStorage.setItem('stan-izbor', '10'); } } catch (e) {}
-  if (d && typeof d.x === 'number') { Object.assign(st, {x: d.x, y: d.y, yaw: d.yaw, pitch: d.pitch, sit: !!d.sit, z: typeof d.z === 'number' ? d.z : 0}); camZ = st.z; evening = !!d.evening; if (d.curt === false) curtains.visible = false; if (d.wood) wood = d.wood; if (d.tv === 55 || d.tv === 65) tvSize = d.tv; if (d.onda >= 0 && d.onda < ONDA.length) ondaIx = d.onda; if (d.tidal === 45 || d.tidal === 60) tidalSize = d.tidal; if (LAMPE.some(l => l[0] === d.floor)) floorLamp = d.floor; if ([0, 1, 2, 3, 4].includes(d.sofa)) sofaPick = d.sofa; if ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(d.table)) tablePick = d.table; if (d.dim > 0) tidalDim = d.dim; if (d.kit >= 0 && d.kit < KIT.length) kitIx = d.kit; if (d.lamps) { for (const k in lampOn) lampOn[k] = k in d.lamps ? !!d.lamps[k] : evening; } else for (const k in lampOn) lampOn[k] = evening; }
-  syncSit(); setLight(); syncCurt(); syncWood(); syncTv(); paintOnda(); syncTidal(); syncFloorLamp(); syncKit();
+  if (d && typeof d.x === 'number') { Object.assign(st, {x: d.x, y: d.y, yaw: d.yaw, pitch: d.pitch, sit: !!d.sit, z: typeof d.z === 'number' ? d.z : 0}); camZ = st.z; evening = !!d.evening; if (d.curt === false) curtains.visible = false; if (d.wood) wood = d.wood; if (d.tv === 55 || d.tv === 65) tvSize = d.tv; if (d.onda >= 0 && d.onda < ONDA.length) ondaIx = d.onda; if (d.tidal === 45 || d.tidal === 60) tidalSize = d.tidal; if (LAMPE.some(l => l[0] === d.floor)) floorLamp = d.floor; if ([0, 1, 2, 3, 4].includes(d.sofa)) sofaPick = d.sofa; if ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(d.table)) tablePick = d.table; if (d.rug === 'steel') rugPick = 'steel'; if (d.dim > 0) tidalDim = d.dim; if (d.kit >= 0 && d.kit < KIT.length) kitIx = d.kit; if (d.lamps) { for (const k in lampOn) lampOn[k] = k in d.lamps ? !!d.lamps[k] : evening; } else for (const k in lampOn) lampOn[k] = evening; }
+  setRug(); syncSit(); setLight(); syncCurt(); syncWood(); syncTv(); paintOnda(); syncTidal(); syncFloorLamp(); syncKit();
 };
 let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
 boot(saved); if (sofaPick) fetch(['', 'match.json', 'match_l.json', 'match_xl.json', 'aire_l.json'][sofaPick]).catch(() => {}); if (tablePick) fetch(['', 'tinker.json', 'tinker.json', 'tinker70.json', 'twins.json', 'twins_b.json', 'twins_ab.json', 'twins_c.json', 'twins_ca.json', 'mushroom.json', 'mushroom_c.json'][tablePick]).catch(() => {});
@@ -1238,7 +1245,7 @@ const ED = (() => {
   chairSpots.forEach((c, i) => { DEF['stolica' + (i + 1)] = ['Stolica Oleandro', c[0], c[1], 'floor', 0, [24, 24]]; });
   const whose = (m, c, lo, hi) => {      // which piece does a mesh or group belong to (centre and extents in plan cm)
     const [x, y] = c, z0 = lo[2], inn = (a, b, d, e) => x > a && x < d && y > b && y < e;
-    if (m.userData.varm) return 'varm'; if (m.material === M.rug) return 'tepih'; if (Object.values(tvG).includes(m)) return 'tv'; if (m === nymG || m === ariG || m === psG) return 'podna'; if (Object.values(tidalG).includes(m)) return 'tidal';
+    if (m.userData.varm) return 'varm'; if (m.material === M.rug || m.material === M.rugB) return 'tepih'; if (Object.values(tvG).includes(m)) return 'tv'; if (m === nymG || m === ariG || m === psG) return 'podna'; if (Object.values(tidalG).includes(m)) return 'tidal';
     if (inn(0, 0, 62, 62)) return 'ok'; if (inn(555, 230, 600, 360)) { const dj = Math.hypot(x - 581, y - 318) < 1.5 && z0 > 46 && hi[0] - lo[0] < 28 && (m.material === M.dejsa || m.material === M.dejsaB || z0 < 47 && hi[2] < 47.6) || m.userData.cord; return dj ? 'dejsa' : 'shtef'; }
     if (inn(0, 104, 57, 331)) return z0 > 51.2 && y < 146 ? 'knjige' : z0 > 51.2 && y < 186 ? 'vaza' : 'lake';
     if (m.isMesh && m.material === M.cream && m.geometry.attributes.position.count === 1458 && inn(262, 110, 330, 330)) return y < 220 ? 'jastuk1' : 'jastuk2';
