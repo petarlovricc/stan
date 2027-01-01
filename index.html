@@ -79,6 +79,7 @@ html.rot #views,#x{flex-wrap:wrap;overflow:visible} html.rot #top h1{display:non
     <button id="bWood">Drvo: natural oak</button>
     <button id="bKit">Kuhinja gore: hrast</button>
     <button id="bKo">Kuhinja: otvori sve</button>
+    <button id="bVarm">Lake: Varmblixt</button>
     <button id="bShelf">Regal: Shtef 03</button>
     <button id="bPic" style="display:none">Slika: bez</button>
     <button id="bCurt" class="on">Zavjese</button>
@@ -90,6 +91,7 @@ html.rot #views,#x{flex-wrap:wrap;overflow:visible} html.rot #top h1{display:non
     <button data-lamp="podna">Podna uz kauč</button>
     <button data-lamp="ok">Økensand (kut)</button>
     <button data-lamp="dejsa">Dejsa (regal)</button>
+    <button data-lamp="varm">Varmblixt (Lake)</button>
     <button data-lamp="kuhinja">LED kuhinja</button>
     <button data-lamp="all">Sve</button>
     <button data-lamp="none">Ništa</button>
@@ -149,7 +151,8 @@ html.rot #edit{left:auto;right:10px;width:350px;margin:0}html.rot.edit #joy{bott
 <li><b>Onda u smeđoj</b> (tvoj izbor): veže se na broncu stola i stolica i na tamno drvo Lakea. Gumbom <b>Onda</b> usporedi s terakotom i dimnom crnom.</li>
 <li><b>Bijele lanene zavjese</b> od stropa do poda, koji lagano dodiruju, na svim prozorima, s vodilicom skrivenom u stropu: raspršuju danje svjetlo i smiruju velike staklene plohe.</li>
 <li><b>Bez Polygon fotelje</b> (tvoja odluka): u kutu između prozora i balkonskih vrata stoji <b>IKEA Økensand</b> podna lampa (154 cm, plisirano bijelo sjenilo, noge od bukve).</li>
-<li><b>Dekor</b>: knjige i visoka vaza s granama na lijevom kraju Lakea (ne zaklanjaju ekran), knjiga i crna zdjelica na stoliću, niska keramička zdjela na stolu.</li>
+<li><b>IKEA Varmblixt</b> (pametna bijela, Ø30 × 12 cm, 180 lm, 59,99 €) na lijevom kraju Lakea: meko svjetlo pokraj televizora navečer. Gumbom <b>Lake</b> vratiš knjige na njezino mjesto.</li>
+<li><b>Dekor</b>: visoka vaza s granama na lijevom kraju Lakea (ne zaklanja ekran), knjiga i crna zdjelica na stoliću, niska keramička zdjela na stolu.</li>
 <li><b>Podna lampa uz kauč: IKEA Nymåne s 3 reflektora</b>, antracit, 160 cm (39,99 €, tri žarulje GU10 posebno). Jedna glava svijetli na kauč za čitanje, jedna na stolić, a jedna prema stropu. Svaka se pali zasebno. Gumbom <b>Podna</b> usporedi s crvenom IKEA PS 2026 i Grupa Arigato.</li>
 <li><b>Gornji kuhinjski elementi u greigeu</b>, kao i donji: kuhinja se stopi sa zidom, a tamni tonovi ostaju na Lakeu i stolu. Gumbom <b>Kuhinja gore</b> usporedi s hrastom i orahom.</li>
 <li><b>Regal Kave Home Aduma</b>, bordo visoki sjaj, jedini jači ton u sobi, 100 × 40 × 65,5 cm, sa slikom 70 × 100 cm iznad i fikusom uz prozor.</li>
@@ -777,7 +780,7 @@ const fill = new THREE.PointLight(C('#ffffff'), 0.25, 12, 2); fill.position.set(
 
 let evening = false, edLamps = () => {}; const offLoad = () => { const l = document.getElementById('load'); if (l) l.remove(); };   // the cover goes when the furnished layout is lit
 const nicheGlow = []; let nicheOn = true;
-const lampOn = {tidal: false, onda: false, podna: false, ok: false, kuhinja: false, dejsa: false};
+const lampOn = {tidal: false, onda: false, podna: false, ok: false, kuhinja: false, dejsa: false, varm: false};
 let tidalDim = 1;   // dimmer level for the Tidal, 5-100 %
 function setLight() {
   sun.visible = !evening; scene.background = C(evening ? '#1d2733' : '#cfe0ea'); scene.environment = evening ? envNight : envDay;
@@ -795,6 +798,7 @@ function setLight() {
   lowLights.forEach(l => l.intensity = evening ? 0.7 : 0.12); M.lowLed.emissiveIntensity = evening ? 2 : 0.2;
   kitLight.intensity = on.kuhinja ? 1.3 * warm : 0; M.kLed.emissiveIntensity = on.kuhinja ? 2.4 : 0; nicheGlow.forEach(m => { m.visible = !!on.kuhinja && nicheOn; m.material.opacity = evening ? .34 : .3; });
   if (okLight) { okLight.intensity = on.ok ? 1.8 * warm : 0; M.okShade.emissiveIntensity = on.ok ? 2.4 : 0.12; }
+  if (M.varm) { M.varm.emissiveIntensity = on.varm ? (evening ? .95 : .7) : 0; M.varm.color.setScalar(on.varm ? (evening ? .06 : .45) : 1); }   // lit opal glass shows its own glow, not the light that falls on it
   if (M.dejsa) M.dejsa.emissiveIntensity = on.dejsa ? (evening ? 1.05 : .75) : 0;
   document.querySelectorAll('#lampRow button[data-lamp]').forEach(b => { const k = b.dataset.lamp; if (k in on) b.classList.toggle('on', on[k]); });
   // at night the room's bounce light (environment map) comes from the lamps, so it follows which lamps are on and how far the Tidal is dimmed
@@ -852,6 +856,15 @@ var okLight = null;
   const z = 51.8; [['#d9d3c6', 2.6, 30, 24], ['#3f4b47', 2.2, 28, 22], ['#b48f6a', 3.0, 26, 20]].reduce((zz, b, i) => { box(28 - b[3] / 2 + i, 128 - b[2] / 2, zz, 28 + b[3] / 2 + i, 128 + b[2] / 2, zz + b[1], mat(b[0], {roughness: 0.8}), furn); return zz + b[1]; }, z);
   lathe(27, 161, z, [[0, 0], [5, 0], [6.5, 3], [7.2, 12], [6, 22], [3.2, 29], [3.6, 31], [3, 31], [2.6, 29], [0, 28]], M.pot, furn, 32);
   const br = mat('#7a6650', {roughness: 1}); [[-6, 3, 72], [5, -4, 80], [1, 7, 66], [-2, -6, 85]].forEach(b => rod([27, 161, z + 26], [27 + b[0], 161 + b[1], z + b[2]], 0.25, br, furn));
+}
+
+{ // IKEA Varmblixt 706.129.40, white smart version: opal glass ring 30 cm wide and 12 cm high, closed in the middle, on a flat white foot
+  // along the profile, from the foot over the rim into the hollow: first how the glass glows, then how daylight falls off in the hollow
+  const grad = q => { const c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d'), g = x.createLinearGradient(0, 256, 0, 0); q.forEach(k => g.addColorStop(...k)); x.fillStyle = g; x.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; };
+  M.varm = new THREE.MeshStandardMaterial({color: 0xffffff, map: grad([[0, '#d3cfc8'], [.2, '#eceae5'], [.5, '#f3f1ed'], [.62, '#eeebe6'], [.74, '#dcd8d1'], [1, '#cfcac2']]), roughness: .42, side: THREE.DoubleSide, emissive: C('#ffd9a6'), emissiveMap: grad([[0, '#b5a48c'], [.18, '#e0d4c2'], [.4, '#eee6d9'], [.55, '#e6dccd'], [.64, '#c9b79e'], [.74, '#d6c7b1'], [.86, '#f4ece0'], [1, '#fffaf0']]), emissiveIntensity: 0}); M.varmB = mat('#eeece7', {roughness: .5}); M.varm.onBeforeCompile = M.varmB.onBeforeCompile = bakeHook;
+  const pr = new THREE.CatmullRomCurve3([[11.2, 1.1], [13.2, 2.2], [14.6, 4.2], [15, 6.4], [14.4, 8.8], [12.7, 10.9], [10.2, 12], [7.6, 11.7], [5.5, 10.3], [3.9, 8.6], [2, 7.5], [0, 7.2]].map(k => new THREE.Vector3(k[0], k[1], 0)), false, 'centripetal').getPoints(72).map(p => [Math.max(0, p.x), p.y]);
+  const base = [[0, 0], [7.5, 0], [7.6, .45], [11.4, .8], [11.6, 1.25], [11.2, 1.4]];
+  for (const [q, m] of [[pr, M.varm], [base, M.varmB]]) { const o = lathe(28, 129, 51.8, q, m, furn, 72); o.castShadow = true; o.userData.varm = o.userData.noBake = true; }
 }
 
 { // two loose cushions 55 x 55 from the Prostoria offer, same fabric as the sofa: the lower edge rests on the seat, the back leans on the backrest,
@@ -1102,6 +1115,7 @@ document.getElementById('bTable').onclick = () => ED.table();
 document.getElementById('bTwins').onclick = () => ED.twins();
 document.getElementById('bTv').onclick = () => { tvSize = tvSize === 55 ? 65 : 55; syncTv(); ED.sync(); };
 document.getElementById('bPic').onclick = () => ED.wallArt();
+document.getElementById('bVarm').onclick = () => ED.varm();
 document.getElementById('bShelf').onclick = () => ED.wallShelf((ED.wallNo() + 1) % 4);
 document.getElementById('bKit').onclick = () => { kitIx = (kitIx + 1) % KIT.length; syncKit(); };
 document.getElementById('bOnda').onclick = () => { ondaIx = (ondaIx + 1) % ONDA.length; paintOnda(); };
@@ -1192,7 +1206,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(snap())); } 
 setInterval(save, 3000); addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 const boot = d => {
   try { const iz = +localStorage.getItem('stan-izbor') || 0; if (iz < 4) { if (d && typeof d.x === 'number') d = {...d, onda: 0, ...(iz < 3 ? {floor: 'arigato', kit: 2} : {})}; ondaIx = 0; if (iz < 3) { floorLamp = 'arigato'; kitIx = 2; } } if (iz < 5) { floorLamp = 'ps'; if (d) d.floor = 'ps'; } if (iz < 6) { floorLamp = 'nymane'; if (d) { d.floor = 'nymane'; } localStorage.setItem('stan-izbor', '6'); } if (iz < 7) { sofaPick = 0; if (d) d.sofa = 0; localStorage.setItem('stan-izbor', '7'); } if (iz < 8) { sofaPick = 0; tablePick = 7; if (d) { d.sofa = 0; d.table = 7; } localStorage.setItem('stan-izbor', '8'); } if (iz < 9) { sofaPick = 4; if (d) d.sofa = 4; localStorage.setItem('stan-izbor', '9'); } if (iz < 10) { tablePick = 10; if (d) d.table = 10; localStorage.setItem('stan-izbor', '10'); } } catch (e) {}
-  if (d && typeof d.x === 'number') { Object.assign(st, {x: d.x, y: d.y, yaw: d.yaw, pitch: d.pitch, sit: !!d.sit, z: typeof d.z === 'number' ? d.z : 0}); camZ = st.z; evening = !!d.evening; if (d.curt === false) curtains.visible = false; if (d.wood) wood = d.wood; if (d.tv === 55 || d.tv === 65) tvSize = d.tv; if (d.onda >= 0 && d.onda < ONDA.length) ondaIx = d.onda; if (d.tidal === 45 || d.tidal === 60) tidalSize = d.tidal; if (LAMPE.some(l => l[0] === d.floor)) floorLamp = d.floor; if ([0, 1, 2, 3, 4].includes(d.sofa)) sofaPick = d.sofa; if ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(d.table)) tablePick = d.table; if (d.dim > 0) tidalDim = d.dim; if (d.kit >= 0 && d.kit < KIT.length) kitIx = d.kit; if (d.lamps) { for (const k in lampOn) lampOn[k] = !!d.lamps[k]; } else for (const k in lampOn) lampOn[k] = evening; }
+  if (d && typeof d.x === 'number') { Object.assign(st, {x: d.x, y: d.y, yaw: d.yaw, pitch: d.pitch, sit: !!d.sit, z: typeof d.z === 'number' ? d.z : 0}); camZ = st.z; evening = !!d.evening; if (d.curt === false) curtains.visible = false; if (d.wood) wood = d.wood; if (d.tv === 55 || d.tv === 65) tvSize = d.tv; if (d.onda >= 0 && d.onda < ONDA.length) ondaIx = d.onda; if (d.tidal === 45 || d.tidal === 60) tidalSize = d.tidal; if (LAMPE.some(l => l[0] === d.floor)) floorLamp = d.floor; if ([0, 1, 2, 3, 4].includes(d.sofa)) sofaPick = d.sofa; if ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(d.table)) tablePick = d.table; if (d.dim > 0) tidalDim = d.dim; if (d.kit >= 0 && d.kit < KIT.length) kitIx = d.kit; if (d.lamps) { for (const k in lampOn) lampOn[k] = k in d.lamps ? !!d.lamps[k] : evening; } else for (const k in lampOn) lampOn[k] = evening; }
   syncSit(); setLight(); syncCurt(); syncWood(); syncTv(); paintOnda(); syncTidal(); syncFloorLamp(); syncKit();
 };
 let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
@@ -1212,7 +1226,7 @@ const ED = (() => {
   // [id, name, kind, pivot x, y, plane, lamp channel, walk half-size]
   const DEF = {
     tepih: ['Tepih Asko', 155, 210, 'rug'], sofa: ['Kauč Aire 110', 279, 220, 'floor', 0, [49, 117]], otok: ['Otok Aire 90', 150, 255, 'floor', 0, [45, 45]], stolic: ['Stolić Polygon', 148, 145, 'floor', 0, [36, 36]],
-    lake: ['Komoda Lake 225', 28, 217.5, 'floor', 0, [27, 112.5]], tv: ['Televizor', 28, 255, 'surf'], knjige: ['Knjige', 28, 128, 'surf'], vaza: ['Vaza', 27, 161, 'surf'],
+    lake: ['Komoda Lake 225', 28, 217.5, 'floor', 0, [27, 112.5]], tv: ['Televizor', 28, 255, 'surf'], knjige: ['Knjige', 28, 128, 'surf'], vaza: ['Vaza', 27, 161, 'surf'], varm: ['Lampa Varmblixt', 28, 129, 'surf', 'varm'],
     jastuk1: ['Jastuk', 302, 156, 'surf'], jastuk2: ['Jastuk', 301, 283, 'surf'], knjiga: ['Knjiga', 140, 138, 'surf'], zdjelica: ['Crna zdjelica', 165, 158, 'surf'],
     shtef: ['Regal Shtef 03', 580, 295, 'floor', 0, null], dejsa: ['Lampa Dejsa', 581, 318, 'surf', 'dejsa'],
     stol: ['Stol Silhouette', 420, 480, 'floor', 0, [45, 80]], zdjela: ['Zdjela', 420, 480, 'surf'], podna: ['Podna lampa', 268, 350, 'floor', 'podna', [13, 13]], ok: ['Økensand', 30, 30, 'floor', 'ok', [24, 24]],
@@ -1220,7 +1234,7 @@ const ED = (() => {
   chairSpots.forEach((c, i) => { DEF['stolica' + (i + 1)] = ['Stolica Oleandro', c[0], c[1], 'floor', 0, [24, 24]]; });
   const whose = (m, c, lo, hi) => {      // which piece does a mesh or group belong to (centre and extents in plan cm)
     const [x, y] = c, z0 = lo[2], inn = (a, b, d, e) => x > a && x < d && y > b && y < e;
-    if (m.material === M.rug) return 'tepih'; if (Object.values(tvG).includes(m)) return 'tv'; if (m === nymG || m === ariG || m === psG) return 'podna'; if (Object.values(tidalG).includes(m)) return 'tidal';
+    if (m.userData.varm) return 'varm'; if (m.material === M.rug) return 'tepih'; if (Object.values(tvG).includes(m)) return 'tv'; if (m === nymG || m === ariG || m === psG) return 'podna'; if (Object.values(tidalG).includes(m)) return 'tidal';
     if (inn(0, 0, 62, 62)) return 'ok'; if (inn(555, 230, 600, 360)) { const dj = Math.hypot(x - 581, y - 318) < 1.5 && z0 > 46 && hi[0] - lo[0] < 28 && (m.material === M.dejsa || m.material === M.dejsaB || z0 < 47 && hi[2] < 47.6) || m.userData.cord; return dj ? 'dejsa' : 'shtef'; }
     if (inn(0, 104, 57, 331)) return z0 > 51.2 && y < 146 ? 'knjige' : z0 > 51.2 && y < 186 ? 'vaza' : 'lake';
     if (m.isMesh && m.material === M.cream && m.geometry.attributes.position.count === 1458 && inn(262, 110, 330, 330)) return y < 220 ? 'jastuk1' : 'jastuk2';
@@ -1313,7 +1327,7 @@ const ED = (() => {
   function decalHeights() { const rugs = items.filter(i => i.plane === 'rug' && i.on); for (const it of items) if (it.decal) { it.decal.visible = edited; const [x, y] = centre(it), r = it.plane === 'floor' && rugs.some(q => lowF(q.z) === lowF(it.z) && inside(q, x, y)); it.decal.position.y = r ? .0145 : it.plane === 'surf' ? ((it.z0 || 0) + .15) * S : .004; } }
 
   // ----- lamps that left their place shine in real time -----
-  const LAMP = {podna: {z: 150, I: .75, c: 6}, ok: {z: 95, I: .7, c: 5}, onda: {z: 143, I: .6, c: 4.5}, tidal: {z: 246, I: 1.1, c: 7}, dejsa: {z: 20.5, I: .62, c: 3.4, rt: true, amb: .35}};
+  const LAMP = {podna: {z: 150, I: .75, c: 6}, ok: {z: 95, I: .7, c: 5}, onda: {z: 143, I: .6, c: 4.5}, tidal: {z: 246, I: 1.1, c: 7}, dejsa: {z: 20.5, I: .62, c: 3.4, rt: true, amb: .35}, varm: {z: 15, I: .27, c: 3, rt: true, amb: .15}};
   const ARI = {z: 123.5, I: 2.1, c: 4.5, rt: true, amb: .7, dx: window.__ariShade[0] - 268, dy: window.__ariShade[1] - 350};   // Arigato: the hat shade throws its light down, drawn in real time
   const PSL = {z: 117.5, I: 2.9, c: 4.5, rt: true, amb: .45, dx: PS.sx - 268, dy: PS.sy - 350, ang: .68};   // GU10 in a narrow cone: a smaller, brighter pool than the Arigato
   // an opal globe lights softly: at night thin tubes of the bookcases throw no hard shadow of their own, only shelves and panels do
@@ -1322,7 +1336,7 @@ const ED = (() => {
     P.g.visible = v; eachMesh(o, m => { if (m.userData.cs0 === undefined) m.userData.cs0 = m.castShadow; m.castShadow = m.userData.cs0 && !v; }); } }
   function lamps() { if (!bkU.bkOn.value) return; softRacks(lampOn.dejsa); const sh = {}; for (const k in LAMP) sh[k] = 0; const amb = [0, 0], k = evening ? 1 : .5, tl = Math.pow(tidalDim, 1.8);
     for (const it of items) { if (!it.lamp) continue; const ar = it.lamp === 'podna' && floorLamp !== 'nymane', L = ar ? (floorLamp === 'ps' ? PSL : ARI) : LAMP[it.lamp], here = it.on && !moved(it) && !L.rt; if (it.light && (!!it.light.isSpotLight !== ar || it.light.userData.L !== L)) { it.g.remove(it.light); if (it.light.target) it.g.remove(it.light.target); if (it.light.shadow.map) it.light.shadow.map.dispose(); it.light = null; } if (here) sh[it.lamp]++; const want = it.on && !here && lampOn[it.lamp];
-      if (want && !it.light) { it.light = ar ? new THREE.SpotLight(0xffffff, 1, L.c, L.ang || 1.02, .85, 1.5) : new THREE.PointLight(0xffffff, 1, L.c, 1.6); it.light.userData.L = L; it.light.position.set((ar ? L.dx : 0) * S, L.z * S, (ar ? -L.dy : 0) * S); if (ar) { it.light.target.position.set(L.dx * S, 0, -L.dy * S); it.g.add(it.light.target); } if (it.lamp === 'tidal') it.light.position.x = .03; it.light.castShadow = items.filter(q => q.light && q.light.castShadow).length < 3; it.light.shadow.mapSize.set(512, 512); it.light.shadow.camera.near = .04; it.light.shadow.bias = -.004; it.light.shadow.normalBias = .03; it.light.shadow.radius = it.lamp === 'dejsa' ? 9 : 4; it.g.add(it.light); }
+      if (want && !it.light) { it.light = ar ? new THREE.SpotLight(0xffffff, 1, L.c, L.ang || 1.02, .85, 1.5) : new THREE.PointLight(0xffffff, 1, L.c, 1.6); it.light.userData.L = L; it.light.position.set((ar ? L.dx : 0) * S, L.z * S, (ar ? -L.dy : 0) * S); if (ar) { it.light.target.position.set(L.dx * S, 0, -L.dy * S); it.g.add(it.light.target); } if (it.lamp === 'tidal') it.light.position.x = .03; it.light.castShadow = items.filter(q => q.light && q.light.castShadow).length < 3; it.light.shadow.mapSize.set(512, 512); it.light.shadow.camera.near = .04; it.light.shadow.bias = -.004; it.light.shadow.normalBias = .03; it.light.shadow.radius = it.lamp === 'dejsa' || it.lamp === 'varm' ? 9 : 4; it.g.add(it.light); }
       if (it.lamp) eachMesh(it, m => { if (m.userData.cs === undefined) m.userData.cs = m.castShadow; m.castShadow = m.userData.cs && !it.light; });
       if (it.light) { if (!want) { it.g.remove(it.light); if (it.light.shadow.map) it.light.shadow.map.dispose(); it.light = null; } else { it.light.color.setRGB(1, .85, .66); it.light.intensity = L.I * k * (it.lamp === 'tidal' ? tl : 1); amb[lowF(it.z) ? 1 : 0] += .035 * k * (L.amb || 1) * (it.lamp === 'tidal' ? tl * 1.6 : 1); } } }
     if (items.length) { bkU.wA.value.x *= sh.tidal; bkU.wA.value.y *= sh.onda / 2; bkU.wA.value.z *= sh.podna; bkU.wB.value.x *= sh.ok; } bkU.wX.value.set(amb[0], amb[1]); renderer.shadowMap.needsUpdate = true; }
@@ -1334,13 +1348,14 @@ const ED = (() => {
   const PIC2 = {k: 'slika', s: '', x: 145, y: 358.4, z: 0, r: 0, d: [140, 100, 100], c: 4}, FIC = {k: 'biljka', s: '', x: 452, y: 44, z: 0, r: 0, d: [62, 62, 155], c: 0};
   const KUT = {k: 'kutak', s: '', x: 766.6, y: 539.8, z: 0, r: 0, d: [73, 78, 181], c: 0};
   // the Lake stands 11 cm off the wall (front feet just short of the rug), with room for the curtain behind it
-  const LAKE_FWD = {lake: [38, 217.5, 0, 0, 1], tv: [38, 255, 51.8, 0, 1], knjige: [38, 128, 51.8, 0, 1], vaza: [37, 161, 51.8, 0, 1]};
+  const LAKE_FWD = {lake: [38, 217.5, 0, 0, 1], tv: [38, 255, 51.8, 0, 1], knjige: [38, 128, 51.8, 0, 0], vaza: [37, 161, 51.8, 0, 1], varm: [38, 129, 51.8, 0, 1]};
   // straight Aire with its ottoman: the coffee table and the ottoman share the rug in front of it, together centred on the sofa
   const MID = {tepih: [167, 205, 0, 0, 1], otok: [150, 285, 0, 0, 1], stolic: [148, 160, 0, 0, 1]}, MID_TOP = {knjiga: [140, 153, 32, 0, 1], zdjelica: [165, 173, 32, 0, 1]};
-  const BASE = JSON.stringify({v: 1, p: 8, i: {...MID, ...LAKE_FWD, ...MID_TOP, shtef: [580, 295, 0, 0, 0], dejsa: [577.4, 322, 65.5, 0, 1]}, a: [{k: 'nisk', s: '', x: 577.4, y: 295, z: 0, r: 270, d: [100, 40, 65.5], c: 2}, {k: 'slika', s: '', x: 597.4, y: 295, z: 0, r: 270, d: [70, 100, 105], c: 0}, FIC, KUT]});
+  const BASE = JSON.stringify({v: 1, p: 9, i: {...MID, ...LAKE_FWD, ...MID_TOP, shtef: [580, 295, 0, 0, 0], dejsa: [577.4, 322, 65.5, 0, 1]}, a: [{k: 'nisk', s: '', x: 577.4, y: 295, z: 0, r: 270, d: [100, 40, 65.5], c: 2}, {k: 'slika', s: '', x: 597.4, y: 295, z: 0, r: 270, d: [70, 100, 105], c: 0}, FIC, KUT]});
   const isBase = () => save() === BASE;
-  const save = () => JSON.stringify({v: 1, p: 8, i: Object.fromEntries(items.filter(i => i.orig && (moved(i) || !i.on && !i.hid || (i.id === 'stolic' || ON[i.id]) && gone(items.find(q => q.id === 'stolic')))).map(i => [i.id, [...stored(i), rnd1(i.r), +(i.on || !!i.hid)]])), a: items.filter(i => !i.orig).map(i => ({k: i.kind || '', s: i.src || '', x: rnd1(i.x), y: rnd1(i.y), z: rnd1(i.z), r: rnd1(i.r), d: i.d || 0, c: i.c || 0}))});
-  async function load(s) { let o; try { o = JSON.parse(s); } catch (e) { return; } if (!o || o.v !== 1) return; if (!o.p) o.p = 0; if (o.p < 2 && Array.isArray(o.a) && o.a.some(q => q.k === 'nisk' && Math.abs(q.x - 577.4) < 1)) { if (!o.a.some(q => q.k === 'biljka')) o.a.push(FIC); } if (o.p < 4 && Array.isArray(o.a) && !o.a.some(q => q.k === 'kutak')) o.a.push(KUT); if (o.p < 3 && Array.isArray(o.a)) o.a = o.a.filter(q => !(q.k === 'slika' && q.c === 4 && q.x === PIC2.x && q.y === PIC2.y)); if (o.p < 5 && Array.isArray(o.a)) o.a.forEach(q => { if (q && q.k === 'nisk' && Math.abs(q.x - 577.4) < 1) q.c = 2; }); if (o.p < 6 && !(o.i && o.i.lake)) o.i = {...LAKE_FWD, ...(o.i || {})}; if (o.p < 7 && !(o.i && (o.i.stolic || o.i.otok || o.i.sofa || o.i.tepih))) o.i = {...MID, ...MID_TOP, ...(o.i || {})}; if (o.p === 7 && o.i && o.i.stolic && o.i.otok && !o.i.otok[4] && o.i.stolic[0] === 148 && o.i.stolic[1] === 220) o.i = {...o.i, otok: MID.otok, stolic: MID.stolic, ...Object.fromEntries(Object.entries(MID_TOP).filter(([k]) => o.i[k] && o.i[k][1] === MID_TOP[k][1] + 60))}; const need = [...new Set((Array.isArray(o.a) ? o.a : []).filter(q => q && q.k === 'shtef' && SHT[q.c]).map(q => q.c))]; if (need.some(c => !shG[c])) { try { await Promise.all(need.map(shLoad)); } catch (e) { o.a = o.a.filter(q => q.k !== 'shtef' || shG[q.c]); } } const num = v => typeof v === 'number' && isFinite(v); select(null);
+  const save = () => JSON.stringify({v: 1, p: 9, i: Object.fromEntries(items.filter(i => i.orig && (moved(i) || !i.on && !i.hid || (i.id === 'stolic' || ON[i.id]) && gone(items.find(q => q.id === 'stolic')))).map(i => [i.id, [...stored(i), rnd1(i.r), +(i.on || !!i.hid)]])), a: items.filter(i => !i.orig).map(i => ({k: i.kind || '', s: i.src || '', x: rnd1(i.x), y: rnd1(i.y), z: rnd1(i.z), r: rnd1(i.r), d: i.d || 0, c: i.c || 0}))});
+  async function load(s) { let o; try { o = JSON.parse(s); } catch (e) { return; } if (!o || o.v !== 1) return; if (!o.p) o.p = 0; if (o.p < 2 && Array.isArray(o.a) && o.a.some(q => q.k === 'nisk' && Math.abs(q.x - 577.4) < 1)) { if (!o.a.some(q => q.k === 'biljka')) o.a.push(FIC); } if (o.p < 4 && Array.isArray(o.a) && !o.a.some(q => q.k === 'kutak')) o.a.push(KUT); if (o.p < 3 && Array.isArray(o.a)) o.a = o.a.filter(q => !(q.k === 'slika' && q.c === 4 && q.x === PIC2.x && q.y === PIC2.y)); if (o.p < 5 && Array.isArray(o.a)) o.a.forEach(q => { if (q && q.k === 'nisk' && Math.abs(q.x - 577.4) < 1) q.c = 2; }); if (o.p < 6 && !(o.i && o.i.lake)) o.i = {...LAKE_FWD, ...(o.i || {})}; if (o.p < 7 && !(o.i && (o.i.stolic || o.i.otok || o.i.sofa || o.i.tepih))) o.i = {...MID, ...MID_TOP, ...(o.i || {})}; if (o.p === 7 && o.i && o.i.stolic && o.i.otok && !o.i.otok[4] && o.i.stolic[0] === 148 && o.i.stolic[1] === 220) o.i = {...o.i, otok: MID.otok, stolic: MID.stolic, ...Object.fromEntries(Object.entries(MID_TOP).filter(([k]) => o.i[k] && o.i[k][1] === MID_TOP[k][1] + 60))}; if (o.p < 9) { const q = o.i || {}, L = q.lake, B = q.knjige, std = L && Math.abs(L[0] - 38) < .1 && Math.abs(L[1] - 217.5) < .1 && !L[3] && L[4]; o.i = {...q, varm: [...LAKE_FWD.varm.slice(0, 4), std ? 1 : 0], ...(std && (!B || B[0] === 38 && B[1] === 128) ? {knjige: LAKE_FWD.knjige} : {})}; }   // the Varmblixt takes the place of the books on the Lake
+    const need = [...new Set((Array.isArray(o.a) ? o.a : []).filter(q => q && q.k === 'shtef' && SHT[q.c]).map(q => q.c))]; if (need.some(c => !shG[c])) { try { await Promise.all(need.map(shLoad)); } catch (e) { o.a = o.a.filter(q => q.k !== 'shtef' || shG[q.c]); } } const num = v => typeof v === 'number' && isFinite(v); select(null);
     items.filter(i => !i.orig).forEach(drop);
     for (const it of items) { const q = o.i && o.i[it.id]; if (q && q.slice(0, 4).every(num)) Object.assign(it, {x: q[0], y: q[1], z: q[2], r: q[3], on: !!q[4]}); else Object.assign(it, it.orig, {on: true}); it.hid = false; if (it.id === 'otok') island(it); place(it); }
     (Array.isArray(o.a) ? o.a : []).slice(0, 80).forEach(q => { if (![q.x, q.y, q.z, q.r].every(num)) return; const it = q.k && KINDS[q.k] ? make(q.k, Array.isArray(q.d) && q.d.every(num) ? q.d : null, q.c | 0) : q.s && items.some(i => i.id === q.s && i.orig) ? copy(items.find(i => i.id === q.s)) : null; if (it) { Object.assign(it, {x: q.x, y: q.y, z: q.z, r: q.r}); place(it); } });
@@ -1445,7 +1460,9 @@ const ED = (() => {
     if (k) { let n = was; if (!n) { n = make('nisk', null, k - 1); n.x = 577.4; n.y = 295; n.r = 270; n.z = 0; } else { n.c = k - 1; build(n); } sh.on = false; place(sh); place(n); if (!was) { if (!wallPic()) addWallPic(picLast); if (ds) { dj.x = 577.4; dj.y = 322; dj.r = 0; dj.z = 65.5; place(dj); } carried.forEach(o => { if (o !== dj) { land(o); place(o); } }); } }
     else { const pc0 = wallPic(); if (pc0) { picLast = pc0.c; drop(pc0); } if (was) drop(was); sh.on = true; Object.assign(sh, {x: sh.orig.x, y: sh.orig.y, z: sh.orig.z, r: sh.orig.r}); place(sh); if (ds) { Object.assign(dj, dj.orig); place(dj); } carried.forEach(o => { if (o !== dj) { land(o); place(o); } }); }
     refresh(); draw(); syncShelf(); }
-  function syncShelf() { const b = $('bShelf'); if (b) b.textContent = 'Regal: ' + WALLN[items.some(i => i.id === 'shtef' && i.on) || wallNo() ? wallNo() : 0]; const q = $('bPic'), p = ready && wallPic(); if (q) { q.style.display = wallNo() ? '' : 'none'; q.textContent = 'Slika: ' + (p ? ART[p.c % ART.length][0] : 'bez'); } }
+  // left end of the Lake: the Varmblixt or the books, one tap swaps them
+  function varm() { const v = items.find(i => i.id === 'varm'), k = items.find(i => i.id === 'knjige'); if (!v) return; mark(); if (sel) select(null); v.on = !v.on; if (k) { k.on = !v.on; if (k.on && moved(v)) Object.assign(k, {x: v.x, y: rnd1(v.y - 1), z: v.z}); place(k); } place(v); if (v.on) lampOn.varm = evening; return refresh(); }
+  function syncShelf() { const u = $('bVarm'), vl = items.find(i => i.id === 'varm'); if (u) u.textContent = 'Lake: ' + (vl && vl.on ? 'Varmblixt' : 'knjige'); const b = $('bShelf'); if (b) b.textContent = 'Regal: ' + WALLN[items.some(i => i.id === 'shtef' && i.on) || wallNo() ? wallNo() : 0]; const q = $('bPic'), p = ready && wallPic(); if (q) { q.style.display = wallNo() ? '' : 'none'; q.textContent = 'Slika: ' + (p ? ART[p.c % ART.length][0] : 'bez'); } }
   // Prostoria Shtef, the maker's own models: [composition, width, depth, height, hangs on the wall]; geometry is fetched when it is first chosen
   const SHT = [['01', 114.3, 19.5, 114.3, 1], ['02', 114.3, 29, 114.3, 1], ['03', 114.3, 38, 114.3, 1], ['06', 75, 38, 114.3, 1], ['07', 114.3, 38, 58.8, 1], ['08', 114.3, 38, 58.8, 1], ['09', 114.3, 19.5, 58.8, 1], ['10', 114.3, 38, 169.8, 1], ['12', 229, 38, 70.6, 0], ['14', 228.6, 38, 240.1, 0], ['15', 228.6, 76, 181.3, 0], ['16', 228.6, 76, 240.1, 0]], shG = {}, shReq = {};
   function shLoad(c) { if (shG[c]) return Promise.resolve(); return shReq[c] || (shReq[c] = fetch('shtef_' + SHT[c][0] + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => { const u = s => Uint8Array.from(atob(s), k => k.charCodeAt(0)).buffer, q = new Int16Array(u(j[0].p)), p = new Float32Array(q.length); for (let i = 0; i < q.length; i += 3) { p[i] = q[i] * S / 100; p[i + 1] = q[i + 2] * S / 100; p[i + 2] = -q[i + 1] * S / 100; }
@@ -1639,7 +1656,7 @@ const ED = (() => {
           const s = (v[1][0] - v[0][0]) * (v[2][1] - v[0][1]) - (v[2][0] - v[0][0]) * (v[1][1] - v[0][1]); if (Math.abs(s) < 1e-7) continue; for (const q of s > 0 ? v : [v[0], v[2], v[1]]) { P.push(q[0], q[1], Z + .002); N.push(0, 0, 1); L.push(q[3], q[4]); U.push(q[0] / 2.4, q[1] / 2.55); } } });
       if (!P.length) { console.warn('bež zid nije nađen'); } else { M.bez = mat(BEZ, {roughness: .95, envMapIntensity: M.wall.envMapIntensity}); M.bez.onBeforeCompile = bakeHook; const g = new THREE.BufferGeometry(); for (const [k, v, n] of [['position', P, 3], ['normal', N, 3], ['luv', L, 2], ['uv', U, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(v, n)); bezM = new THREE.Mesh(g, M.bez); bezM.name = 'bez_zid'; bezM.userData.noBake = true; bezM.receiveShadow = true; scene.add(bezM); } }
     draw(); }
-  return {sofa, table: desk, twins: () => { const f = famOf(tableIx); return f && desk(f.s[(f.s.indexOf(tableIx) + 1) % f.s.length]); }, wallShelf, wallNo, wallArt, wallPic, picOn, land, levelStep, prof, solid, rack, fit1, rackOf, place, shSwap, shLoad, spotWall, shPick, start, split, hits, camera, items, select, refresh, setPlan, save, load, make, copy, spot, remove, turn, nudge, loadProbes, cube: (x, y, z) => { const f = sampler(x, y, false); return [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map(d => Array.from(f(x, y, z, ...d))); }, kut: () => { items.forEach(i => { if (i.kind === 'kutak') build(i); }); refresh(); draw(); }, sync: () => { if (ready) { items.forEach(i => { if (!i.kind) { const a = i.r; size(i); } }); if (edited) refresh(); draw(); } }, get plan() { return plan; }, get sel() { return sel; }, go: (it, x, y) => go(it, x, y, riders(it)), pick};
+  return {sofa, varm, table: desk, twins: () => { const f = famOf(tableIx); return f && desk(f.s[(f.s.indexOf(tableIx) + 1) % f.s.length]); }, wallShelf, wallNo, wallArt, wallPic, picOn, land, levelStep, prof, solid, rack, fit1, rackOf, place, shSwap, shLoad, spotWall, shPick, start, split, hits, camera, items, select, refresh, setPlan, save, load, make, copy, spot, remove, turn, nudge, loadProbes, cube: (x, y, z) => { const f = sampler(x, y, false); return [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map(d => Array.from(f(x, y, z, ...d))); }, kut: () => { items.forEach(i => { if (i.kind === 'kutak') build(i); }); refresh(); draw(); }, sync: () => { if (ready) { items.forEach(i => { if (!i.kind) { const a = i.r; size(i); } }); if (edited) refresh(); draw(); } }, get plan() { return plan; }, get sel() { return sel; }, go: (it, x, y) => go(it, x, y, riders(it)), pick};
 })();
 
 // ---------- "Kuhinja": every front opens (tap), with the inside of the cabinets and Blum fittings ----------
