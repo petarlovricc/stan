@@ -81,6 +81,7 @@ html.rot #views,#x{flex-wrap:wrap;overflow:visible} html.rot #top h1{display:non
     <button id="bKo">Kuhinja: otvori sve</button>
     <button id="bRug">Tepih: Taupe</button>
     <button id="bVarm">Lake: Varmblixt</button>
+    <button id="bPan">Panthella: 320</button>
     <button id="bNisa">Niša: vitrina</button>
     <button id="bVit">Vitrina: otvori</button>
     <button id="bShelf">Regal: Shtef 03</button>
@@ -94,7 +95,7 @@ html.rot #views,#x{flex-wrap:wrap;overflow:visible} html.rot #top h1{display:non
     <button data-lamp="onda">Onda (stol)</button>
     <button data-lamp="podna">Podna uz kauč</button>
     <button data-lamp="ok">Økensand (kut)</button>
-    <button data-lamp="dejsa">Dejsa (regal)</button>
+    <button data-lamp="dejsa">Panthella (Aduma)</button>
     <button data-lamp="varm">Varmblixt (Lake)</button>
     <button data-lamp="nisa">LED niša</button>
     <button data-lamp="kuhinja">LED kuhinja</button>
@@ -180,7 +181,7 @@ html.rot #edit{left:auto;right:10px;width:350px;margin:0}html.rot.edit #joy{bott
 <li><b>Kauč i jastuci</b>: Prostoria Orsetto 01/2, ton i petlje preuzeti s fotografije uzorka.</li>
 <li><b>Niša uz stepenice</b>: 90 × 50 cm do stropa, prema tlocrtu, zid iza ostaje bijel. U njoj je vitrina u ravnini sa zidom: dvoja vrata od brončano dimljenog stakla, u tonu stakla na Mushroom stoliću, u brončanom okviru od 1 cm, četiri police na 58, 107, 156 i 205 cm, a LED je skriven iza svake police i osvjetljava zid. Dodirni vrata da ih otvoriš ili zatvoriš (na računalu i tipka E), a prekidač lijevo od niše pali LED. Gumb <b>Niša</b> mijenja je za brončane police, bijele police ili praznu nišu.</li>
 <li><b>Regal Shtef 03</b>: Prostoria, 114 × 114 × 38 cm, iz njihova 3D modela, crni aluminij. Obješen je 45 cm od poda da utičnice ispod ostanu dostupne. Knjige i vaza su dekor.</li>
-<li><b>IKEA Dejsa</b>, 26 × 28 cm, stoji na donjoj, najdubljoj polici, a kabel ide u utičnicu ispod regala. U načinu Uredi vučeš je s police na policu.</li>
+<li><b>Louis Poulsen Panthella</b>, opal bijela, na Adumi umjesto lampe Dejsa. Gumb <b>Panthella</b> mijenja veličinu: 320 (promjer 32 cm, visina 43,8 cm, kabel s prekidačem) i 250 Portable (promjer 25 cm, visina 34,6 cm, na bateriju).</li>
 <li><b>Druge Shtef kompozicije</b>: Uredi, dodirni regal, pa Kompozicija. Ima ih 12, sve u tvorničkim mjerama.</li>
 <li><b>Šesta stolica</b>: od kraja stola do zida je 20 cm pa stoji u ulazu, za obuvanje. Za šest osoba stol se pomakne oko 45 cm prema boravku (isprobaj gumbom <b>Uredi</b>).</li>
 <li><b>Stepenice</b> na videu nemaju ogradu: u šetnji na rubu postoji samo nevidljiva prepreka.</li>
@@ -797,7 +798,7 @@ const fill = new THREE.PointLight(C('#ffffff'), 0.25, 12, 2); fill.position.set(
 let evening = false, edLamps = () => {}; const offLoad = () => { const l = document.getElementById('load'); if (l) l.remove(); };   // the cover goes when the furnished layout is lit
 const nicheGlow = []; let nicheOn = true;
 const lampOn = {tidal: false, onda: false, podna: false, ok: false, kuhinja: false, dejsa: false, varm: false, nisa: false};
-let nisIx = 2; const nisU = {value: 0};   // filling of the recess beside the stair, see NIS
+let panIx = 0, nisIx = 2; const nisU = {value: 0};   // filling of the recess beside the stair, see NIS
 let tidalDim = 1;   // dimmer level for the Tidal, 5-100 %
 function setLight() {
   sun.visible = !evening; scene.background = C(evening ? '#1d2733' : '#cfe0ea'); scene.environment = evening ? envNight : envDay;
@@ -817,7 +818,7 @@ function setLight() {
   if (okLight) { okLight.intensity = on.ok ? 1.8 * warm : 0; M.okShade.emissiveIntensity = on.ok ? 2.4 : 0.12; }
   if (M.varm) { M.varm.emissiveIntensity = on.varm ? (evening ? .95 : .7) : 0; M.varm.color.setScalar(on.varm ? (evening ? .06 : .45) : 1); }   // lit opal glass shows its own glow, not the light that falls on it
   nisU.value = on.nisa ? (evening ? 1 : .6) : 0; if (M.nisLed) M.nisLed.color.setRGB(...(on.nisa ? [1, .84, .6] : [.32, .31, .29]));
-  if (M.dejsa) M.dejsa.emissiveIntensity = on.dejsa ? (evening ? 1.05 : .75) : 0;
+  if (M.panth) { M.panth.emissiveIntensity = on.dejsa ? (evening ? 1.45 : .95) : 0; M.panth.color.setScalar(on.dejsa ? (evening ? .1 : .5) : .89); M.panthB.emissiveIntensity = on.dejsa ? (evening ? .55 : .3) : 0; }
   document.querySelectorAll('#lampRow button[data-lamp]').forEach(b => { const k = b.dataset.lamp; if (k in on) b.classList.toggle('on', on[k]); });
   // at night the room's bounce light (environment map) comes from the lamps, so it follows which lamps are on and how far the Tidal is dimmed
   const bounce = evening ? 0.08 + 0.55 * (on.tidal ? tl : 0) + 0.12 * on.onda + 0.12 * on.podna + 0.2 * on.ok + 0.06 * on.kuhinja : 1;
@@ -1136,6 +1137,7 @@ document.getElementById('bPic').onclick = () => ED.wallArt();
 document.getElementById('bRug').onclick = () => { rugPick = rugPick === 'taupe' ? 'steel' : 'taupe'; setRug(); setLight(); };
 document.getElementById('bSide').onclick = () => ED.sideArt();
 document.getElementById('bVarm').onclick = () => ED.varm();
+document.getElementById('bPan').onclick = () => { ED.panSize(panIx + 1); setLight(); };
 document.getElementById('bNisa').onclick = () => ED.nisa(nisIx + 1);
 document.getElementById('bVit').onclick = () => ED.vitGo(ED.vit.to ? 0 : 1);
 document.getElementById('bShelf').onclick = () => ED.wallShelf((ED.wallNo() + 1) % 4);
@@ -1223,12 +1225,12 @@ document.getElementById('bFull').onclick = async () => {
 };
 
 const KEY = 'stan-setnja-v1';
-const snap = () => ({x: st.x, y: st.y, z: st.z, yaw: st.yaw, pitch: st.pitch, sit: st.sit, evening, curt: curtains.visible, wood, tv: tvSize, onda: ondaIx, tidal: tidalSize, floor: floorLamp, sofa: sofaPick, table: tablePick, rug: rugPick, lamps: {...lampOn}, dim: tidalDim, kit: kitIx, nisa: nisIx});
+const snap = () => ({x: st.x, y: st.y, z: st.z, yaw: st.yaw, pitch: st.pitch, sit: st.sit, evening, curt: curtains.visible, wood, tv: tvSize, onda: ondaIx, tidal: tidalSize, floor: floorLamp, sofa: sofaPick, table: tablePick, rug: rugPick, lamps: {...lampOn}, dim: tidalDim, kit: kitIx, nisa: nisIx, pan: panIx});
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(snap())); } catch (e) {} };
 setInterval(save, 3000); addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 const boot = d => {
   try { const iz = +localStorage.getItem('stan-izbor') || 0; if (iz < 4) { if (d && typeof d.x === 'number') d = {...d, onda: 0, ...(iz < 3 ? {floor: 'arigato', kit: 2} : {})}; ondaIx = 0; if (iz < 3) { floorLamp = 'arigato'; kitIx = 2; } } if (iz < 5) { floorLamp = 'ps'; if (d) d.floor = 'ps'; } if (iz < 6) { floorLamp = 'nymane'; if (d) { d.floor = 'nymane'; } localStorage.setItem('stan-izbor', '6'); } if (iz < 7) { sofaPick = 0; if (d) d.sofa = 0; localStorage.setItem('stan-izbor', '7'); } if (iz < 8) { sofaPick = 0; tablePick = 7; if (d) { d.sofa = 0; d.table = 7; } localStorage.setItem('stan-izbor', '8'); } if (iz < 9) { sofaPick = 4; if (d) d.sofa = 4; localStorage.setItem('stan-izbor', '9'); } if (iz < 10) { tablePick = 10; if (d) d.table = 10; localStorage.setItem('stan-izbor', '10'); } } catch (e) {}
-  if (d && typeof d.x === 'number') { Object.assign(st, {x: d.x, y: d.y, yaw: d.yaw, pitch: d.pitch, sit: !!d.sit, z: typeof d.z === 'number' ? d.z : 0}); camZ = st.z; evening = !!d.evening; if (d.curt === false) curtains.visible = false; if (d.wood) wood = d.wood; if (d.tv === 55 || d.tv === 65) tvSize = d.tv; if (d.onda >= 0 && d.onda < ONDA.length) ondaIx = d.onda; if (d.tidal === 45 || d.tidal === 60) tidalSize = d.tidal; if (LAMPE.some(l => l[0] === d.floor)) floorLamp = d.floor; if ([0, 1, 2, 3, 4].includes(d.sofa)) sofaPick = d.sofa; if ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(d.table)) tablePick = d.table; if (d.rug === 'steel') rugPick = 'steel'; if ([0, 1, 2, 3].includes(d.nisa)) nisIx = d.nisa; if (d.dim > 0) tidalDim = d.dim; if (d.kit >= 0 && d.kit < KIT.length) kitIx = d.kit; if (d.lamps) { for (const k in lampOn) lampOn[k] = k in d.lamps ? !!d.lamps[k] : evening; } else for (const k in lampOn) lampOn[k] = evening; }
+  if (d && typeof d.x === 'number') { Object.assign(st, {x: d.x, y: d.y, yaw: d.yaw, pitch: d.pitch, sit: !!d.sit, z: typeof d.z === 'number' ? d.z : 0}); camZ = st.z; evening = !!d.evening; if (d.curt === false) curtains.visible = false; if (d.wood) wood = d.wood; if (d.tv === 55 || d.tv === 65) tvSize = d.tv; if (d.onda >= 0 && d.onda < ONDA.length) ondaIx = d.onda; if (d.tidal === 45 || d.tidal === 60) tidalSize = d.tidal; if (LAMPE.some(l => l[0] === d.floor)) floorLamp = d.floor; if ([0, 1, 2, 3, 4].includes(d.sofa)) sofaPick = d.sofa; if ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(d.table)) tablePick = d.table; if (d.rug === 'steel') rugPick = 'steel'; if ([0, 1, 2, 3].includes(d.nisa)) nisIx = d.nisa; if ([0, 1].includes(d.pan)) panIx = d.pan; if (d.dim > 0) tidalDim = d.dim; if (d.kit >= 0 && d.kit < KIT.length) kitIx = d.kit; if (d.lamps) { for (const k in lampOn) lampOn[k] = k in d.lamps ? !!d.lamps[k] : evening; } else for (const k in lampOn) lampOn[k] = evening; }
   setRug(); syncSit(); setLight(); syncCurt(); syncWood(); syncTv(); paintOnda(); syncTidal(); syncFloorLamp(); syncKit();
 };
 let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
@@ -1250,7 +1252,7 @@ const ED = (() => {
     tepih: ['Tepih Asko', 155, 210, 'rug'], sofa: ['Kauč Aire 110', 279, 220, 'floor', 0, [49, 117]], otok: ['Otok Aire 90', 150, 255, 'floor', 0, [45, 45]], stolic: ['Stolić Polygon', 148, 145, 'floor', 0, [36, 36]],
     lake: ['Komoda Lake 225', 28, 217.5, 'floor', 0, [27, 112.5]], tv: ['Televizor', 28, 255, 'surf'], knjige: ['Knjige', 28, 128, 'surf'], vaza: ['Vaza', 27, 161, 'surf'], varm: ['Lampa Varmblixt', 28, 129, 'surf', 'varm'],
     jastuk1: ['Jastuk', 302, 156, 'surf'], jastuk2: ['Jastuk', 301, 283, 'surf'], knjiga: ['Knjiga', 140, 138, 'surf'], zdjelica: ['Crna zdjelica', 165, 158, 'surf'],
-    shtef: ['Regal Shtef 03', 580, 295, 'floor', 0, null], dejsa: ['Lampa Dejsa', 581, 318, 'surf', 'dejsa'],
+    shtef: ['Regal Shtef 03', 580, 295, 'floor', 0, null], dejsa: ['Lampa Panthella 320', 581, 318, 'surf', 'dejsa'],
     stol: ['Stol Silhouette', 420, 480, 'floor', 0, [45, 80]], zdjela: ['Zdjela', 420, 480, 'surf'], podna: ['Podna lampa', 268, 350, 'floor', 'podna', [13, 13]], ok: ['Økensand', 30, 30, 'floor', 'ok', [24, 24]],
     onda1: ['Onda', 420, 445, 'ceil', 'onda'], onda2: ['Onda', 420, 515, 'ceil', 'onda'], tidal: ['Tidal', 150, 215, 'ceil', 'tidal']};
   chairSpots.forEach((c, i) => { DEF['stolica' + (i + 1)] = ['Stolica Oleandro', c[0], c[1], 'floor', 0, [24, 24]]; });
@@ -1269,11 +1271,20 @@ const ED = (() => {
   const eachMesh = (it, f) => it.g.traverse(m => { if (m.isMesh && !m.userData.aux) f(m); });
 
   function mk(id, name, plane, x, y, z, lamp, walk) { const g = new THREE.Group(), inner = new THREE.Group(); g.add(inner); scene.add(g); const it = {id, name, plane, lamp: lamp || null, walk: walk || null, g, inner, x, y, z, r: 0, on: true, hw: 10, hd: 10, h: 10, offx: 0, offy: 0}; g.userData.item = it; items.push(it); return it; }
+  // Louis Poulsen Panthella, opal white, in two sizes from the maker's drawings: 320 (shade 32, height 43.8, foot 20 cm) and 250 Portable (25, 34.6, 15.6 cm): acrylic half-dome, trumpet stem, chrome nut. It takes the place, the lamp channel and the id of the IKEA Dejsa it replaced, so saved layouts keep working.
+  function panthella(g, x, y, z) { const grad = q => { const c = document.createElement('canvas'); c.width = 4; c.height = 256; const k = c.getContext('2d'), f = k.createLinearGradient(0, 256, 0, 0); q.forEach(v => f.addColorStop(...v)); k.fillStyle = f; k.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; }, op = {roughness: .16, side: THREE.DoubleSide, emissive: C('#fff1de'), emissiveIntensity: 0};
+    M.panth = new THREE.MeshStandardMaterial({...op, color: C('#f3f1ec'), emissiveMap: grad([[0, '#c2a987'], [.12, '#d2b995'], [.4, '#dfc9a8'], [.7, '#f0dfc2'], [.9, '#fff3dc'], [1, '#fffaf0']])}); M.panthB = new THREE.MeshStandardMaterial({...op, color: C('#f1efea'), emissiveMap: grad([[0, '#8c7a62'], [.3, '#9c8a70'], [.55, '#8a785f'], [.8, '#b7a385'], [1, '#fff3df']])}); const chr = mat('#c9ccd0', {roughness: .12, metalness: .9});
+    const sp = q => new THREE.CatmullRomCurve3(q.map(v => new THREE.Vector3(v[0], v[1], 0)), false, 'centripetal').getPoints(64).map(v => [Math.max(0, v.x), v.y]), dome = (R, b, h) => [[R - .25, b], ...Array.from({length: 41}, (_, i) => { const a = i / 40 * Math.PI / 2; return [R * Math.cos(a), b + h * Math.sin(a)]; })], nut = (q, z0) => [[0, z0 - q], ...Array.from({length: 17}, (_, i) => { const a = -1.1 + i / 16 * (Math.PI / 2 + 1.1); return [q * Math.cos(a), z0 + q * Math.sin(a)]; })];
+    const V = [[dome(16, 26.3, 15.8), [[0, 0], [9.6, 0], ...sp([[9.95, .25], [9.9, .7], [8.6, 1.3], [6.9, 2.2], [4.7, 3.9], [2.5, 6.8], [1.35, 10.4], [.9, 14.5], [.85, 18], [1.15, 22.5], [1.85, 26.8], [3.1, 30.2], [5, 32.6]])], nut(.95, 42.85)],
+      [dome(12.5, 20.9, 12.4), [[0, 0], [6.3, 0], [6.3, .5], ...sp([[7.75, .8], [7.7, 1.25], [6.6, 1.7], [5.2, 2.5], [3.5, 3.9], [2, 6.2], [1.05, 9], [.65, 12], [.62, 14.5], [.9, 17.8], [1.5, 21], [2.5, 23.8], [3.9, 25.7]])], nut(.75, 33.85)]];
+    V.forEach((v, n) => { const k = new THREE.Group(); k.name = 'pan' + n; k.visible = n === panIx; g.add(k); [M.panth, M.panthB, chr].forEach((m, i) => { m.onBeforeCompile = bakeHook; const o = lathe(x, y, z, v[i], m, k, 72); o.castShadow = o.receiveShadow = true; o.userData.noBake = true; }); }); }
+  const PANL = [{z: 33, I: .7, c: 3.6, rt: true, amb: .35}, {z: 26, I: .5, c: 3.2, rt: true, amb: .25}];
+  function panSize(ix) { const it = items.find(i => i.id === 'dejsa'); if (!it) return; panIx = ix % 2; it.inner.children.forEach(k => { if (/^pan/.test(k.name)) k.visible = k.name === 'pan' + panIx; }); LAMP.dejsa = PANL[panIx]; it.name = 'Lampa Panthella ' + (panIx ? 250 : 320); it.dk = ''; size(it); const b = $('bPan'); if (b) b.textContent = 'Panthella: ' + (panIx ? '250 (na bateriju)' : '320'); return ready ? refresh() : 0; }
   function split() {                     // regroup the furniture; world positions do not change
     if (items.length) return; scene.updateMatrixWorld(true);
     const parts = {}; for (const m of furn.children.slice()) { if (m === kitchenG) continue; const b = cmBox(m); if (!b) continue; const id = whose(m, [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2], b[0], b[1]); if (!id) { continue; } (parts[id] = parts[id] || []).push([m, b]); }
     for (const id in DEF) { const p = parts[id]; if (!p) continue; const d = DEF[id], z = d[3] === 'surf' ? Math.min(...p.filter(q => !q[0].userData.cord).map(q => q[1][0][2])) : 0, it = mk(id, d[0], d[3], d[1], d[2], z, d[4], d[5]);
-      it.orig = {x: d[1], y: d[2], z, r: 0}; it.inner.position.set(-d[1] * S, -z * S, d[2] * S); place(it); p.forEach(([m]) => { it.inner.add(m); if (m.userData.cord) { it.cord = m; m.userData.aux = true; } }); eachMesh(it, m => { m.userData.b0 = m.geometry; if (id === 'tepih') { m.geometry.computeBoundingBox(); const q = m.geometry.boundingBox.getSize(new THREE.Vector3()); m.userData.tess = new THREE.BoxGeometry(q.x, q.y, q.z, 12, 1, 18); } }); }
+      it.orig = {x: d[1], y: d[2], z, r: 0}; it.inner.position.set(-d[1] * S, -z * S, d[2] * S); place(it); p.forEach(([m]) => { if (id === 'dejsa') { m.parent.remove(m); return; } it.inner.add(m); if (m.userData.cord) { it.cord = m; m.userData.aux = true; } }); if (id === 'dejsa') panthella(it.inner, d[1], d[2], z); eachMesh(it, m => { m.userData.b0 = m.geometry; if (id === 'tepih') { m.geometry.computeBoundingBox(); const q = m.geometry.boundingBox.getSize(new THREE.Vector3()); m.userData.tess = new THREE.BoxGeometry(q.x, q.y, q.z, 12, 1, 18); } }); }
     // walking obstacles of the furniture now follow the pieces
     const old = [[1, 105, 55, 330], [105, 210, 195, 300], [230, 103, 328, 337], [255, 337, 281, 363], [375, 392, 465, 553], [6, 6, 54, 54]].concat(chairSpots.map(c => [c[0] - 24, c[1] - 24, c[0] + 24, c[1] + 24]));
     for (let i = obst.length - 1; i >= 0; i--) if (old.some(o => o.every((v, k) => Math.abs(v - obst[i][k]) < .01))) obst.splice(i, 1);
@@ -1349,7 +1360,7 @@ const ED = (() => {
   function decalHeights() { const rugs = items.filter(i => i.plane === 'rug' && i.on); for (const it of items) if (it.decal) { it.decal.visible = edited; const [x, y] = centre(it), r = it.plane === 'floor' && rugs.some(q => lowF(q.z) === lowF(it.z) && inside(q, x, y)); it.decal.position.y = r ? .0145 : it.plane === 'surf' ? ((it.z0 || 0) + .15) * S : .004; } }
 
   // ----- lamps that left their place shine in real time -----
-  const LAMP = {podna: {z: 150, I: .75, c: 6}, ok: {z: 95, I: .7, c: 5}, onda: {z: 143, I: .6, c: 4.5}, tidal: {z: 246, I: 1.1, c: 7}, dejsa: {z: 20.5, I: .62, c: 3.4, rt: true, amb: .35}, varm: {z: 15, I: .27, c: 3, rt: true, amb: .15}};
+  const LAMP = {podna: {z: 150, I: .75, c: 6}, ok: {z: 95, I: .7, c: 5}, onda: {z: 143, I: .6, c: 4.5}, tidal: {z: 246, I: 1.1, c: 7}, dejsa: {z: 33, I: .7, c: 3.6, rt: true, amb: .35}, varm: {z: 15, I: .27, c: 3, rt: true, amb: .15}};
   const ARI = {z: 123.5, I: 2.1, c: 4.5, rt: true, amb: .7, dx: window.__ariShade[0] - 268, dy: window.__ariShade[1] - 350};   // Arigato: the hat shade throws its light down, drawn in real time
   const PSL = {z: 117.5, I: 2.9, c: 4.5, rt: true, amb: .45, dx: PS.sx - 268, dy: PS.sy - 350, ang: .68};   // GU10 in a narrow cone: a smaller, brighter pool than the Arigato
   // an opal globe lights softly: at night thin tubes of the bookcases throw no hard shadow of their own, only shelves and panels do
@@ -1677,7 +1688,7 @@ const ED = (() => {
       sofaIx = sofaPick = ix; undo.length = 0; for (const id of ['sofa', 'otok']) { const it = items.find(i => i.id === id); if (!it) continue; const own = id === 'sofa' || !!SOFE[ix][2]; if (own) { it.name = SOFE[ix][id === 'sofa' ? 1 : 2]; it.walk = ix ? null : AIRE_WALK[id]; it.inner.children.forEach(m => { m.visible = (m.userData.match || 0) === ix; }); } if (id === 'sofa') it.parts = SOFE[ix][4] || null; else island(it); size(it); } if (sel && !sel.on) select(null); }
     b.textContent = 'Kauč: ' + SOFE[sofaIx][0]; await refresh(); draw(); renderer.shadowMap.needsUpdate = true; }
   function island(it) { if (!SOFE[sofaIx][2]) { if (it.on) { it.on = false; it.hid = true; } } else if (it.hid) { it.on = true; it.hid = false; } place(it); }   // put away by the chaise longue, not by the user: the saved layout keeps it
-  async function start() { split(); await tint().catch(e => console.warn('lampa', e)); mkCaps(); ready = true; wire(); edLamps = lamps; $('bEdit').disabled = false; ui(); let s = null; try { s = localStorage.getItem('stan-raspored'); } catch (e) {} const pick = sofaPick, tab = tablePick, two = items.filter(i => pick && (i.id === 'sofa' || i.id === 'otok') || tab && i.id === 'stolic'); two.forEach(i => { i.inner.visible = false; }); try { await load(s || BASE); if (pick) await sofa(pick); if (tab) await desk(tab); else deskName(); if (!pick) $('bSofa').textContent = 'Kauč: ' + SOFE[0][0]; } finally { cache.clear(); two.forEach(i => { i.inner.visible = true; i.dk = ''; size(i); }); onTable(); if (two.length) await refresh(); } bezWall(); await nisa().catch(e => console.warn('niša', e)); renderer.shadowMap.needsUpdate = true; }
+  async function start() { split(); await tint().catch(e => console.warn('lampa', e)); mkCaps(); ready = true; wire(); edLamps = lamps; $('bEdit').disabled = false; ui(); let s = null; try { s = localStorage.getItem('stan-raspored'); } catch (e) {} const pick = sofaPick, tab = tablePick, two = items.filter(i => pick && (i.id === 'sofa' || i.id === 'otok') || tab && i.id === 'stolic'); two.forEach(i => { i.inner.visible = false; }); try { await load(s || BASE); if (pick) await sofa(pick); if (tab) await desk(tab); else deskName(); if (!pick) $('bSofa').textContent = 'Kauč: ' + SOFE[0][0]; } finally { cache.clear(); two.forEach(i => { i.inner.visible = true; i.dk = ''; size(i); }); onTable(); if (two.length) await refresh(); } bezWall(); await panSize(panIx); await nisa().catch(e => console.warn('niša', e)); renderer.shadowMap.needsUpdate = true; }
   new ResizeObserver(() => document.documentElement.style.setProperty('--edh', $('edit').offsetHeight + 'px')).observe($('edit'));
   // the TV wall, the long wall beside it, the piece up to the balcony curtain and the wall behind the dining table are painted beige, one shade darker than the others: the coat borrows the walls' own faces, so the baked light falls on it exactly as on the white
   const BEZ = '#e0d9ce'; let bezM = null; function bezWall() { if (bezM) return; const P = [], N = [], L = [], a = new THREE.Vector3(); scene.updateMatrixWorld(true);
@@ -1764,7 +1775,7 @@ const ED = (() => {
   const vrc = new THREE.Raycaster(), inNis = o => { for (let p = o; p; p = p.parent) if (p === nisG) return true; return false; };
   function nisHit() { if (!nisG) return null; const ob = [nisG]; scene.traverse(m => { if (m.isMesh && m.visible && m.material === M.wall && !inNis(m)) ob.push(m); }); const h = vrc.intersectObjects(ob, true)[0]; if (!h) return null; const q = h.point, x = q.x / S, y = -q.z / S, z = q.y / S; if (Math.abs(x - 241) < 2 && y > 360 && y < 379.6 && z > 98 && z < 122) return {d: h.distance, led: true};      // the wall switch beside the recess
     for (let p = h.object; p; p = p.parent) if (vit.it.some(i => i.g === p)) return {d: h.distance}; return inNis(h.object) && y > 379.9 && y < 470.1 && x < 240.5 && nisIx < 3 ? {d: h.distance, led: nisIx < 2} : null; }
-  const LNAME = {tidal: 'Tidal', onda: 'Onda', podna: 'Podna lampa', ok: 'Økensand', dejsa: 'Dejsa', varm: 'Varmblixt', nisa: 'LED u niši', kuhinja: 'Svjetla u kuhinji'}; let toastT = 0;
+  const LNAME = {tidal: 'Tidal', onda: 'Onda', podna: 'Podna lampa', ok: 'Økensand', dejsa: 'Panthella', varm: 'Varmblixt', nisa: 'LED u niši', kuhinja: 'Svjetla u kuhinji'}; let toastT = 0;
   function toast(t) { let b = $('toast'); if (!b) { b = document.createElement('div'); b.id = 'toast'; document.body.append(b); } b.textContent = t; b.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => b.classList.remove('on'), 1500); }
   function lampTap(k) { lampOn[k] = !lampOn[k]; setLight(); renderer.shadowMap.needsUpdate = true; toast(LNAME[k] + ': ' + (lampOn[k] ? 'upaljeno' : 'ugašeno')); }
   let quick = false, seq3 = {n: 0, t: 0, it: null, k: null, v: false, x: 0, y: 0};
@@ -1776,7 +1787,7 @@ const ED = (() => {
     if (seq3.n === 1 && k) { seq3.k = k; seq3.v = lampOn[k]; lampTap(k); }
     if (seq3.n === 3 && seq3.it) { const q = seq3; seq3 = {n: 0, t: 0, it: null, k: null}; if (q.k && lampOn[q.k] !== q.v) { lampOn[q.k] = q.v; setLight(); } $('bEdit').click(); quick = true; select(q.it); toast(q.it.name + ': povuci prstom, pa U redu'); } }
   async function nisa(ix) { if (!ready) return; if (!nisG) { await loadProbes(); cutNis(); nisG = new THREE.Group(); nisG.name = 'nisa'; scene.add(nisG); } if (ix !== undefined) nisIx = ix % NIS.length; nisBuild(); vitBtn(); setLight(); }
-  return {vit, vitGo, vitTick, walkTap, sofa, varm, nisa, sideArt, table: desk, twins: () => { const f = famOf(tableIx); return f && desk(f.s[(f.s.indexOf(tableIx) + 1) % f.s.length]); }, wallShelf, wallNo, wallArt, wallPic, picOn, land, levelStep, prof, solid, rack, fit1, rackOf, place, shSwap, shLoad, spotWall, shPick, start, split, hits, camera, items, select, refresh, setPlan, save, load, make, copy, spot, remove, turn, nudge, loadProbes, cube: (x, y, z) => { const f = sampler(x, y, false); return [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map(d => Array.from(f(x, y, z, ...d))); }, kut: () => { items.forEach(i => { if (i.kind === 'kutak') build(i); }); refresh(); draw(); }, sync: () => { if (ready) { items.forEach(i => { if (!i.kind) { const a = i.r; size(i); } }); if (edited) refresh(); draw(); } }, get plan() { return plan; }, get sel() { return sel; }, go: (it, x, y) => go(it, x, y, riders(it)), pick};
+  return {panSize, vit, vitGo, vitTick, walkTap, sofa, varm, nisa, sideArt, table: desk, twins: () => { const f = famOf(tableIx); return f && desk(f.s[(f.s.indexOf(tableIx) + 1) % f.s.length]); }, wallShelf, wallNo, wallArt, wallPic, picOn, land, levelStep, prof, solid, rack, fit1, rackOf, place, shSwap, shLoad, spotWall, shPick, start, split, hits, camera, items, select, refresh, setPlan, save, load, make, copy, spot, remove, turn, nudge, loadProbes, cube: (x, y, z) => { const f = sampler(x, y, false); return [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map(d => Array.from(f(x, y, z, ...d))); }, kut: () => { items.forEach(i => { if (i.kind === 'kutak') build(i); }); refresh(); draw(); }, sync: () => { if (ready) { items.forEach(i => { if (!i.kind) { const a = i.r; size(i); } }); if (edited) refresh(); draw(); } }, get plan() { return plan; }, get sel() { return sel; }, go: (it, x, y) => go(it, x, y, riders(it)), pick};
 })();
 
 // ---------- "Kuhinja": every front opens (tap), with the inside of the cabinets and Blum fittings ----------
